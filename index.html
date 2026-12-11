@@ -54,6 +54,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .cats{display:flex;flex-wrap:wrap;gap:.7vh}
 .cats label,.toggles label{display:flex;align-items:center;gap:.5vw;background:rgba(255,255,255,.08);border-radius:99px;padding:.4vh 1vw;cursor:pointer}
 .toggles{display:flex;flex-wrap:wrap;gap:.7vh}
+.toggles label[data-tip]{position:relative;cursor:help}
+.toggles label[data-tip] .q{display:inline-grid;place-items:center;width:2.2vh;height:2.2vh;border-radius:50%;background:rgba(255,255,255,.2);font-size:1.5vh;font-weight:700}
+.toggles label[data-tip]:hover::after,.toggles label[data-tip]:focus-within::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 1vh);left:0;width:max(22vw,280px);background:var(--snow);color:#10261d;font-size:1.9vh;line-height:1.35;font-weight:500;padding:1.2vh 1vw;border-radius:1.2vh;box-shadow:0 1vh 3vh rgba(0,0,0,.35);z-index:20;pointer-events:none}
 .settings select{background:var(--pine2);color:var(--snow);border:0;border-radius:8px;padding:.3vh .6vw;font:inherit}
 .startRow{display:flex;gap:1vw;align-items:center;flex-wrap:wrap}
 .startRow .btn{font-size:2.6vh;padding:1.4vh 2.4vw}
@@ -2842,11 +2845,11 @@ function host(){
   <div class="lobby"><div class="joinCard"><div class="big">Scan to play on your phone</div><div class="qr">${qrSvg(joinUrl(),8)}</div>
    <div>or go to <span class="url">${esc(playerBase())}</span> and enter code</div><div class="code">${esc(S.code.toUpperCase())}</div></div>
   <div class="side"><h1>Who's playing?</h1><div class="players" id="plist">${playersHtml()}</div>
-   <div class="settings"><h3>Rounds (${nq} questions, about ${mins} min)</h3>
+   <div class="settings"><h3>Rounds (${nq} questions, about ${mins} min) <span class="hint" style="font-weight:400">Hover over an option to see what it does</span></h3>
     <div class="cats">${BANK.map(b=>`<label><input type="checkbox" data-cat="${b.id}" ${st.cats.includes(b.id)?'checked':''}>${esc(b.name)}</label>`).join('')}</div>
-    <div class="toggles"><label>Questions per round <select id="perRound">${[10,7,5].map(n=>`<option ${n===st.perRound?'selected':''}>${n}</option>`).join('')}</select></label>
-     <label>Seconds per question <select id="limit">${[10,15,20,25].map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select></label></div>
-    <div class="toggles">${[['golden','Golden question each round'],['jokers','Jokers'],['streaks','Streak bonus'],['lightning','Lightning final round'],['auto','Auto-advance']].map(([k,l])=>`<label><input type="checkbox" data-opt="${k}" ${st[k]?'checked':''}>${l}</label>`).join('')}</div>
+    <div class="toggles"><label data-tip="10 plays every question in the round. 7 or 5 picks an even spread, still going from easy to hard.">Questions per round <span class="q">?</span> <select id="perRound">${[10,7,5].map(n=>`<option ${n===st.perRound?'selected':''}>${n}</option>`).join('')}</select></label>
+     <label data-tip="Time to answer each question. Guess the Number always gets 20 seconds and the lightning final 8 seconds.">Seconds per question <span class="q">?</span> <select id="limit">${[10,15,20,25].map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select></label></div>
+    <div class="toggles">${[['golden','Golden question each round','One hidden question in every round is worth double points. A fanfare plays just before it appears.'],['jokers','Jokers','Each player gets one joker per game. They play it on their phone at the start of a round to double all their points in that round.'],['streaks','Streak bonus','3 right answers in a row earn +100. Each extra one in a row adds another 100, up to +500 a question.'],['lightning','Lightning final round','The last round gets 8 seconds per question and everything in it is worth double. Guess the Number keeps 20 seconds.'],['auto','Auto-advance','The quiz moves on by itself 9 seconds after each answer is shown. Round intros and leaderboards still wait for you to press Space.']].map(([k,l,tip])=>`<label data-tip="${tip}"><input type="checkbox" data-opt="${k}" ${st[k]?'checked':''}>${l} <span class="q">?</span></label>`).join('')}</div>
     <div class="hint">Phone link: <input id="purl" value="${esc(st.playerUrl)}" placeholder="${esc(location.href.replace(/[?#].*$/,''))}" style="width:60%;background:var(--pine2);border:0;border-radius:6px;padding:2px 6px;color:var(--snow)"> (leave empty unless the TV page is opened from a file)</div>
    </div>
    <div class="startRow"><button class="btn" id="nextBtn">Start the quiz</button><button class="btn2" id="newRoom">New room code</button>
