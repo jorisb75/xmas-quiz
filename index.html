@@ -112,6 +112,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pod .blk{width:100%;border-radius:2vh 2vh 0 0;display:grid;place-items:center;font-size:9vh;font-weight:700;color:#2a1b00;animation:rise 1.2s cubic-bezier(.2,1.2,.4,1) backwards}
 .pod .who{font-size:3.6vh;font-weight:700}.pod .pts{font-size:2.6vh;color:var(--dim)}
 @keyframes rise{from{transform:scaleY(0);transform-origin:bottom}}
+.rulesGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vh 1.2vw;width:min(94vw,1700px)}
+.rule{background:rgba(0,0,0,.22);border-radius:2.2vh;padding:2.2vh 1.4vw;display:flex;flex-direction:column;gap:1vh;text-align:left;animation:pop .5s backwards}
+.rule .bdg{align-self:flex-start;background:var(--gold);color:#2a1b00;font-weight:700;font-size:3.2vh;border-radius:1.2vh;padding:.2vh 1vw;line-height:1.3}
+.rule b{font-size:3.2vh;line-height:1.1}.rule span{font-size:2.2vh;color:var(--dim);line-height:1.3}
 .awards{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center;font-size:2.4vh}
 .foot{display:flex;gap:1vw;align-items:center;font-size:1.8vh;color:var(--dim)}
 .foot .grow{flex:1}
@@ -149,6 +153,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .jokerBtn{background:#0e3b2c;color:#fff;font-size:22px;min-height:64px}
 .scoreLine{display:flex;justify-content:space-around;background:rgba(0,0,0,.22);border-radius:18px;padding:12px;font-size:15px;color:var(--dim)}
 .scoreLine b{display:block;font-size:26px;color:var(--snow)}
+.phRules{display:grid;gap:10px;text-align:left}
+.phRule{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px;align-items:start}
+.phRule .bdg{grid-row:span 2;background:var(--gold);color:#2a1b00;font-weight:700;border-radius:10px;padding:4px 8px;font-size:16px;white-space:nowrap}
+.phRule b{font-size:17px}.phRule span{font-size:14px;color:var(--dim);line-height:1.35}
 .land{max-width:520px;margin:0 auto;padding:8vh 18px;display:grid;gap:18px}
 .land h1{font-size:40px;line-height:1.05;margin:0}
 </style>
@@ -2686,6 +2694,16 @@ function host(){
    const last=ri===cats.length-1&&st.lightning;
    return{id:b.id,name:b.name,type:b.type,qs,golden:st.golden?1+Math.floor(Math.random()*(qs.length-1)):-1,lightning:last}});
  }
+ function rulesList(){const st=S.settings,pl=S.plan,last=pl[pl.length-1],L=[];
+  L.push({b:'Up to 1,000',t:'Be quick',d:`A right answer scores 500 to 1,000 points: the faster you tap, the more you get. You have ${st.limit} seconds.`});
+  L.push({b:'x1.5',t:'Harder pays more',d:'Medium questions are worth x1.25 and hard questions x1.5.'});
+  if(st.jokers)L.push({b:'x2',t:'Your joker',d:'One per game. Play it on your phone at the start of a round to double all your points in that round.'});
+  if(st.golden)L.push({b:'x2',t:'Golden question',d:'One hidden question in every round is worth double. You will hear it coming.'});
+  if(st.streaks)L.push({b:'+500',t:'Streak bonus',d:'3 right answers in a row: +100. Each extra one in a row adds another 100, up to +500 a question.'});
+  if(pl.some(r=>r.type==='num'))L.push({b:'+250',t:'Guess the Number',d:'Type a number (20 seconds). The closest guess gets +250, and anyone within 25% still scores.'});
+  if(last&&last.lightning)L.push({b:'x2',t:'Lightning final',d:`The last round, ${last.name}, has ${LIGHT_LIMIT} seconds per question and everything is worth double.`});
+  if(st.jokers&&st.golden)L.push({b:'x4',t:'Bonuses stack',d:'A joker on a golden question is worth four times the points.'});
+  return L}
  const cur=()=>S.plan[S.r]&&S.plan[S.r].qs[S.q];
  const qkey=()=>S.r+'-'+S.q;
  const limitFor=(round,q)=>q.type==='num'?NUM_LIMIT:round.lightning?LIGHT_LIMIT:S.settings.limit;
@@ -2735,6 +2753,7 @@ function host(){
     v.res.answer=q.type==='mc'?q.opts[q.correct]:fmt(q.answer)+(q.unit?' '+q.unit:'')}
   }
   if(S.phase==='final'){v.final=true}
+  if(S.phase==='rules')v.rules=rulesList();
   return v;
  }
  const sendView=pid=>{if(S.players[pid])net.send(pid,viewFor(pid))};
@@ -2745,7 +2764,7 @@ function host(){
  function go(phase){S.phase=phase;save();render();broadcast()}
  function startGame(){if(!S.settings.cats.length)return;SND.init();buildPlan();S.r=0;S.q=0;S.log={};
   for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.best=0;p.fast=0;p.joker=null;p.ans={};p.last=null;p.prev=0}
-  intro()}
+  go('rules');SND.bells()}
  function intro(){clearT();ranked().forEach((p,i)=>S.players[p.id].prev=i+1);go('intro');SND.bells()}
  function startQ(){clearT();const round=S.plan[S.r];
   if(S.q===round.golden){go('golden');SND.golden();later(read,2800)}else read()}
@@ -2777,6 +2796,7 @@ function host(){
   switch(S.phase){
    case 'lobby':return startGame();
    case 'resume':return startQ();
+   case 'rules':return intro();
    case 'intro':return startQ();
    case 'golden':case 'read':return;
    case 'open':return reveal();
@@ -2799,6 +2819,7 @@ function host(){
  function render(){
   const ph=S.phase;let h='';
   if(ph==='lobby')h=lobbyHtml();
+  else if(ph==='rules')h=rulesHtml();
   else if(ph==='resume')h=`${top()}<div class="center"><div class="roundNo">Game paused</div><div class="roundName" style="font-size:7vh">Ready to carry on?</div><div class="hint">Phones reconnect on their own. Press Space to continue with question ${S.q+1}.</div><button class="btn" id="nextBtn">Continue</button></div>`;
   else if(ph==='intro')h=introHtml();
   else if(ph==='golden')h=`${top()}<div class="center"><div class="goldBig">Golden question</div><div class="rules"><span class="pill gold">Double points</span></div></div>`;
@@ -2830,6 +2851,10 @@ function host(){
    </div>
    <div class="startRow"><button class="btn" id="nextBtn">Start the quiz</button><button class="btn2" id="newRoom">New room code</button>
     <span class="hint">Faster answers score more. Hard questions are worth up to 1.5&times;.</span></div></div></div>`}
+ function rulesHtml(){return`<div class="center"><div class="roundNo">Before we start</div><h1 style="font-size:7vh">How to score big</h1>
+  <div class="rulesGrid">${rulesList().map((r,i)=>`<div class="rule" style="animation-delay:${i*.12}s"><span class="bdg">${esc(r.b)}</span><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div>`).join('')}</div>
+  <div class="hint" style="font-size:2.2vh">${S.plan.length} rounds, ${S.plan.reduce((a,r)=>a+r.qs.length,0)} questions. Once you tap an answer it is locked in.</div>
+  <button class="btn" id="nextBtn">Start round 1</button></div>`}
  function introHtml(){const round=S.plan[S.r],st=S.settings;
   const jk=Object.values(S.players).filter(p=>p.joker===S.r).map(p=>esc(p.name));
   const rules=[];if(round.type==='num')rules.push('Type a number: the closest guess wins, near misses still score','20 seconds per question');
@@ -2928,6 +2953,7 @@ function player(){
    const f=document.getElementById('nf');f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('nm').value.trim().slice(0,16);if(!n)return;name=n;store.set(K('xq-name'),n);joinedCode=code;store.set(K('xq-code'),code);net.send({t:'join',name:n});if(V&&(V.phase==='needname'||V.phase==='kicked'))V=null;h='';$app.innerHTML=`<div class="ph">${topBar()}<div class="phMid"><div class="phBig">Joining...</div></div></div>`};
    return}
   if(ph==='lobby')h=`<div class="phMid"><div class="phBig">You're in, ${esc(V.name)}!</div><div class="phSub">Watch the TV. The quiz starts soon.</div></div>`;
+  else if(ph==='rules')h=`<div class="phMid" style="justify-content:flex-start"><div class="phBig">How to score big</div><div class="phRules">${(V.rules||[]).map(r=>`<div class="phRule"><span class="bdg">${esc(r.b)}</span><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div>`).join('')}</div><div class="phSub">Watch the TV: round 1 starts soon.</div></div>`;
   else if(ph==='resume')h=`<div class="phMid"><div class="phBig">Short break</div><div class="phSub">The quiz carries on in a moment.</div></div>`;
   else if(ph==='intro'){const j=V.joker;
    h=`<div class="phMid"><div class="phSub">Round ${V.round.n} of ${V.round.of}</div><div class="phBig">${esc(V.round.name)}</div>
