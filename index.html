@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .joinCard .big{font-size:3.4vh;font-weight:700}.joinCard .url{font-size:2.1vh;word-break:break-all;color:#35584a}
 .code{font-size:6vh;letter-spacing:.3em;font-weight:700;color:#9e0f1c;line-height:1}
 .side{display:flex;flex-direction:column;gap:2vh;min-height:0}
-.players{display:flex;flex-wrap:wrap;gap:1vh;align-content:flex-start;overflow:auto;flex:1;min-height:12vh}
+.players{--k:1;display:flex;flex-wrap:wrap;gap:calc(1vh*var(--k));align-content:flex-start;overflow:auto;flex:1;min-height:12vh}
 .chip{display:flex;align-items:center;gap:.6vw;background:rgba(255,255,255,.12);border-radius:99px;padding:.6vh 1.2vw .6vh .5vw;font-size:2.4vh;animation:pop .4s}
 .chip.off{opacity:.45}.chip button{min-height:0;padding:0 .4vw;background:none;color:var(--dim);font-size:2vh}
 .av{width:3.6vh;height:3.6vh;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:1.8vh;flex:none}
@@ -138,6 +138,9 @@ select.lang{background:var(--pine2);color:var(--snow);border:0;border-radius:10p
 .pauseInfo{display:flex;flex-direction:column;gap:2.4vh;align-items:flex-start;text-align:left}
 .pauseInfo .players{flex:none;max-height:26vh;min-height:0}
 .waiting{font-size:3.4vh;font-weight:600}
+.players .chip{font-size:calc(2.4vh*var(--k));padding:calc(.6vh*var(--k)) calc(1.2vw*var(--k)) calc(.6vh*var(--k)) calc(.5vw*var(--k));gap:calc(.6vw*var(--k));white-space:nowrap}
+.players .chip .av{width:calc(3.6vh*var(--k));height:calc(3.6vh*var(--k));font-size:calc(1.8vh*var(--k))}
+.players .chip button{font-size:calc(2vh*var(--k))}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 </style>
 
@@ -2969,7 +2972,7 @@ function host(){
  function watchPlayers(){const ids=missing(),k=ids.join();
   const o=document.getElementById('offl');if(o){o.textContent=ids.length?tr('{n} disconnected',{n:ids.length}):'';o.classList.toggle('hide',!ids.length)}
   if(k===lastMissing)return;lastMissing=k;
-  if(S.pause){const w=document.getElementById('waiting'),l=document.getElementById('plist2');if(w)w.innerHTML=waitingHtml();if(l)l.innerHTML=chipsHtml();broadcast()}}
+  if(S.pause){const w=document.getElementById('waiting'),l=document.getElementById('plist2');if(w)w.innerHTML=waitingHtml();if(l)l.innerHTML=chipsHtml();fitPlayers();broadcast()}}
  setInterval(watchPlayers,1000);
 
  /* ---- per-player view ---- */
@@ -3066,12 +3069,16 @@ function host(){
   else if(ph==='board')h=boardHtml();
   else if(ph==='final')h=finalHtml();
   $app.innerHTML=`<div class="tv">${h}${foot()}</div>`;
-  bind();
+  fitPlayers();bind();
  }
  function renderLight(){ // cheap updates without re-render
   const a=document.getElementById('anscount');if(a&&S.phase==='open'){a.textContent=Object.values(S.players).filter(p=>p.ans[qkey()]).length}
-  if(S.phase==='lobby'){const pl=document.getElementById('plist');if(pl)pl.innerHTML=playersHtml();const c=document.getElementById('pcount');if(c)c.textContent=Object.keys(S.players).length;bindKick()}
+  if(S.phase==='lobby'){const pl=document.getElementById('plist');if(pl){pl.innerHTML=playersHtml();fitPlayers()}const c=document.getElementById('pcount');if(c)c.textContent=Object.keys(S.players).length;bindKick()}
  }
+ // Shrink the name chips just enough for everybody to be visible at once.
+ const fitPlayers=()=>['plist','plist2'].forEach(id=>{const e=document.getElementById(id);if(!e)return;
+  for(let k=1;k>=.45;k-=.05){e.style.setProperty('--k',k.toFixed(2));if(e.scrollHeight<=e.clientHeight+1)break}});
+ addEventListener('resize',fitPlayers);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitPlayers);
  const playersHtml=()=>{const ps=Object.entries(S.players);if(!ps.length)return`<div class="hint" style="font-size:2.4vh">${tr('Waiting for players to scan the code...')}</div>`;
   return ps.map(([id,p])=>`<span class="chip${isOn(id)?'':' off'}">${av(p.name)}${esc(p.name)}<button data-kick="${esc(id)}" aria-label="${tr('Remove {name}',{name:esc(p.name)})}">x</button></span>`).join('')};
  const chipsHtml=()=>Object.entries(S.players).map(([id,p])=>`<span class="chip${isOn(id)?'':' off'}">${av(p.name)}${esc(p.name)}</span>`).join('');
