@@ -2732,7 +2732,7 @@ const FR = {
 'Get ready':'Préparez-vous','Answer':'Réponse','No guesses':'Aucune réponse','Type your guess on your phone':'Tapez votre réponse sur votre téléphone','Fastest:':'Le plus rapide :','in {s}s':'en {s} s','Joker':'Joker','{n} in a row':'{n} de suite',
 'Next question':'Question suivante','Round scores':'Scores de la manche','Answers':'Réponses','of {n}':'sur {n}',
 'After round {n}: {name}':'Après la manche {n} : {name}','Leaderboard':'Classement','+ {n} more players':'Et {n} de plus','Reveal the winners':'Révéler les gagnants','Next round':'Manche suivante',
-'Final results':'Résultats finaux','Merry Christmas!':'Joyeux Noël !','Longest streak:':'Plus longue série :','Fastest fingers:':'Doigts les plus rapides :','{n} times fastest':'{n} fois le plus rapide','Play again with the same players':'Rejouer avec les mêmes joueurs',
+'Final results':'Résultats finaux','Merry Christmas!':'Joyeux Noël !','Longest streak:':'Plus longue série :','Fastest fingers:':'Doigts les plus rapides :','{n} times fastest':'{n} fois le plus rapide','New game':'Nouvelle partie','Space: new game':'Espace : nouvelle partie',
 'Game paused':'Partie en pause','Paused by {name}':'Pause demandée par {name}','Paused from the TV':'Pause demandée depuis la télé','Waiting for: {names}':'On attend : {names}','Everyone is connected':'Tout le monde est connecté',
 'Lost the page? Scan the code and type the same name to get your score back.':'Page perdue ? Scannez le code et tapez le même prénom pour retrouver votre score.','Resume':'Reprendre','Resume the game':'Reprendre la partie','Pause':'Pause','Anyone can resume from their phone, or press Space here.':'Chacun peut reprendre depuis son téléphone, ou appuyez sur Espace ici.','Back in':'Reprise dans','The game resumes in a moment...':'La partie reprend dans un instant...','Reconnecting...':'Reconnexion...',
 'Round {a}/{b}':'Manche {a}/{b}','points':'points','streak':'série','Connected to the TV':'Connecté à la télé','Connecting to the TV...':'Connexion à la télé...','(the quiz screen is not open yet)':'(l\'écran du quiz n\'est pas encore ouvert)',
@@ -2869,6 +2869,8 @@ function host(){
  let S=store.get(KEY);
  const fresh=()=>({code:rid(5),phase:'lobby',settings:{...defaults,...(S&&S.settings||{})},plan:[],r:0,q:0,players:{},log:{}});
  if(!S||!S.code)S=fresh();
+ // A game that ended a while ago is not worth reopening: start with a clean lobby and a new room.
+ if(S.phase==='final'&&!(Date.now()-S.endedAt<30*60000))S=fresh();
  S.settings={...defaults,...S.settings};
  const applyLang=()=>{setLang(S.settings.lang);document.title=tr('Christmas Pub Quiz - TV')};applyLang();keepAwake();
  const resumable=S.phase!=='lobby'&&S.phase!=='final';
@@ -2994,7 +2996,7 @@ function host(){
  setInterval(()=>{if(S.phase==='lobby')renderLight()},5000);
 
  /* ---- flow ---- */
- function go(phase){S.phase=phase;save();render();broadcast()}
+ function go(phase){if(phase==='final')S.endedAt=Date.now();S.phase=phase;save();render();broadcast()}
  function startGame(){if(!S.settings.cats.length)return;SND.init();buildPlan();S.gid=rid(4);S.pause=null;S.r=0;S.q=0;S.log={};
   for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.best=0;p.fast=0;p.joker=null;p.ans={};p.last=null;p.prev=0}
   go('rules');SND.bells()}
@@ -3026,6 +3028,7 @@ function host(){
   if(fastest){S.players[fastest].fast++;L[fastest].fastest=true}
   S.log[key]=L;SND.reveal();go('reveal');
   if(st.auto)later(next,9000)}
+ function newGame(){clearT();S.phase='lobby';S.plan=[];S.pause=null;save();render();broadcast()}
  function next(){SND.init();if(S.pause)return resume();if(S.phase==='golden'||S.phase==='read')return;clearT();const round=S.plan[S.r];
   switch(S.phase){
    case 'lobby':return startGame();
@@ -3035,13 +3038,14 @@ function host(){
    case 'open':return reveal();
    case 'reveal':if(S.q<round.qs.length-1){S.q++;return startQ()}return go('board');
    case 'board':if(S.r<S.plan.length-1){S.r++;S.q=0;return intro()}SND.fanfare();return go('final');
+   case 'final':if(Date.now()-S.endedAt>4000)newGame();return; // the delay keeps an impatient key press from skipping the podium
   }}
 
  /* ---- render ---- */
  const foot=()=>`<div class="foot"><span class="status"><span id="netdot" class="dot${online?'':' bad'}"></span><span id="nettxt">${tr(online?'Online':'Connecting')}</span></span>
-  <span>${tr('Room {c}',{c:esc(S.code.toUpperCase())})}</span><span class="grow"></span><span>${[tr('Space: next'),...(inGame()?[tr('P: pause')]:[]),tr('F: full screen'),tr(SND.on?'M: sound on':'M: sound off')].join(' &middot; ')}</span>
+  <span>${tr('Room {c}',{c:esc(S.code.toUpperCase())})}</span><span class="grow"></span><span>${[tr(S.phase==='final'?'Space: new game':'Space: next'),...(inGame()?[tr('P: pause')]:[]),tr('F: full screen'),tr(SND.on?'M: sound on':'M: sound off')].join(' &middot; ')}</span>
   ${inGame()&&!S.pause?`<button class="btn2" id="pauseBtn">${tr('Pause')}</button>`:''}
-  ${S.phase!=='lobby'?`<button class="btn2" id="endBtn">${tr('End game')}</button>`:''}</div>`;
+  ${!['lobby','final'].includes(S.phase)?`<button class="btn2" id="endBtn">${tr('End game')}</button>`:''}</div>`;
  function top(){const round=S.plan[S.r],q=cur();if(!round)return'';
   return`<div class="top"><span class="pill">${tr('Round {a} of {b}',{a:S.r+1,b:S.plan.length})}</span><span class="pill">${esc(round.name)}</span>
   ${q&&!['intro','board'].includes(S.phase)?`<span class="pill">${tr('Question {a} of {b}',{a:S.q+1,b:round.qs.length})}</span><span class="pill">${DIFF(q.diff)}${DMULT(q.diff)>1?' &times;'+fmt(DMULT(q.diff)):''}</span>`:''}
@@ -3140,14 +3144,14 @@ function host(){
   <div class="podium">${pod.map((p,i)=>p?`<div class="pod"><span class="av" style="width:8vh;height:8vh;font-size:4vh;background:${avColor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</span><div class="who">${esc(p.name)}</div><div class="pts">${p.score} pts</div><div class="blk" style="height:${hts[i]};background:${cols[i]};animation-delay:${[.6,1.2,0][i]}s">${place[i]}</div></div>`:'').join('')}</div>
   <div class="awards">${best&&best.best>=3?`<span class="pill">${tr('Longest streak:')} <b>${esc(best.name)}</b> (${best.best})</span>`:''}${fast&&fast.fast?`<span class="pill">${tr('Fastest fingers:')} <b>${esc(fast.name)}</b> (${tr('{n} times fastest',{n:fast.fast})})</span>`:''}</div>
   ${rs.length>3?`<div class="hint" style="font-size:2.2vh">${rs.slice(3,12).map((p,i)=>`${i+4}. ${esc(p.name)} ${p.score}`).join(' &middot; ')}</div>`:''}
-  <button class="btn2" id="again">${tr('Play again with the same players')}</button></div>`}
+  <button class="btn" id="again">${tr('New game')}</button></div>`}
 
  function bindKick(){document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;delete S.players[id];net.send(id,{t:'view',phase:'kicked',lang:LANG});save();renderLight()})}
  function bind(){
   const nb=document.getElementById('nextBtn');if(nb)nb.onclick=next;
   const pb=document.getElementById('pauseBtn');if(pb)pb.onclick=()=>pause();
-  const eb=document.getElementById('endBtn');if(eb)eb.onclick=()=>{if(eb.dataset.sure){clearT();S.pause=null;S.phase='final';save();render();broadcast()}else{eb.dataset.sure=1;eb.textContent=tr('Click again to end')}};
-  const ag=document.getElementById('again');if(ag)ag.onclick=()=>{S.phase='lobby';S.plan=[];save();render();broadcast()};
+  const eb=document.getElementById('endBtn');if(eb)eb.onclick=()=>{if(eb.dataset.sure){clearT();S.pause=null;go('final')}else{eb.dataset.sure=1;eb.textContent=tr('Click again to end')}};
+  const ag=document.getElementById('again');if(ag)ag.onclick=newGame;
   if(S.phase==='lobby'){bindKick();
    document.querySelectorAll('[data-cat]').forEach(c=>c.onchange=()=>{const s=new Set(S.settings.cats);c.checked?s.add(c.dataset.cat):s.delete(c.dataset.cat);S.settings.cats=BANK.map(b=>b.id).filter(i=>s.has(i));save();render()});
    document.querySelectorAll('[data-opt]').forEach(c=>c.onchange=()=>{S.settings[c.dataset.opt]=c.checked;save()});
