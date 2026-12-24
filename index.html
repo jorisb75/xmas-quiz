@@ -131,6 +131,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .foot .grow{flex:1}
 .foot button{min-height:0;padding:.6vh 1.2vw;font-size:1.8vh}
 .status{display:inline-flex;align-items:center;gap:.5vw}.dot{width:1.2vh;height:1.2vh;border-radius:50%;background:#8ff0c4}.dot.bad{background:#ff6b6b}
+select.lang{background:var(--pine2);color:var(--snow);border:0;border-radius:10px;padding:.6vh 1vw;font:inherit;font-weight:600}
+.off2{color:#ffd0d0}
+.pauseRow{display:flex;gap:3vw;align-items:center;justify-content:center;width:min(88vw,1600px)}
+.pauseRow .miniqr{width:30vh;margin:0;flex:none}
+.pauseInfo{display:flex;flex-direction:column;gap:2.4vh;align-items:flex-start;text-align:left}
+.pauseInfo .players{flex:none;max-height:26vh;min-height:0}
+.waiting{font-size:3.4vh;font-weight:600}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 </style>
 
@@ -167,6 +174,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .phRule{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px;align-items:start}
 .phRule .bdg{grid-row:span 2;background:var(--gold);color:#2a1b00;font-weight:700;border-radius:10px;padding:4px 8px;font-size:16px;white-space:nowrap}
 .phRule b{font-size:17px}.phRule span{font-size:14px;color:var(--dim);line-height:1.35}
+.phPause{min-height:40px;padding:4px 14px;font-size:15px;border-radius:99px;white-space:nowrap}
+.phOff{color:#ffd0d0;font-weight:600;white-space:nowrap}
+.resumeBtn{font-size:22px;min-height:64px}
 .land{max-width:520px;margin:0 auto;padding:8vh 18px;display:grid;gap:18px}
 .land h1{font-size:40px;line-height:1.05;margin:0}
 </style>
@@ -2582,6 +2592,164 @@ const BANK = [
 ['In Iceland, how many "Yule Lads" visit children before Christmas?','13','7','9','12']]}
 ];
 </script>
+<script>// French question bank: same categories and ids as BANK, with about half of the questions about France.
+const BANK_FR = [
+{id:'geo', name:'Géographie', type:'mc', qs:[
+['Quel fleuve traverse Paris ?','La Seine','La Loire','Le Rhône','La Garonne'],
+['Quel est le plus grand océan du monde ?','Pacifique','Atlantique','Indien','Arctique'],
+['Quel est le plus haut sommet des Alpes ?','Le mont Blanc','Le Cervin','Le mont Rose','La Meije'],
+['Quel est le plus long fleuve de France ?','La Loire','La Seine','Le Rhône','La Garonne'],
+['Quelle est la capitale de l\'Australie ?','Canberra','Sydney','Melbourne','Perth'],
+['Quelle ville est le chef-lieu de la région Corse ?','Ajaccio','Bastia','Calvi','Porto-Vecchio'],
+['Dans quel pays se trouve le Kilimandjaro ?','Tanzanie','Kenya','Ouganda','Éthiopie'],
+['Quel pays est entièrement entouré par l\'Afrique du Sud ?','Lesotho','Eswatini','Botswana','Namibie'],
+['En comptant l\'outre-mer, quel pays s\'étend sur le plus de fuseaux horaires ?','France','Russie','États-Unis','Royaume-Uni'],
+['Avec quel pays la France partage-t-elle sa plus longue frontière terrestre ?','Brésil','Espagne','Belgique','Allemagne']]},
+{id:'sci', name:'Sciences et nature', type:'mc', qs:[
+['Quel animal est l\'emblème populaire de la France ?','Le coq','L\'aigle','Le lion','Le cerf'],
+['Quel gaz les plantes absorbent-elles dans l\'air ?','Dioxyde de carbone','Oxygène','Azote','Hélium'],
+['Combien de pattes a une araignée ?','8','6','10','12'],
+['Quel savant français a mis au point le vaccin contre la rage ?','Louis Pasteur','Claude Bernard','Pierre Curie','Antoine Lavoisier'],
+['Quel est le symbole chimique de l\'or ?','Au','Ag','Or','Gd'],
+['Combien de cœurs a une pieuvre ?','3','1','2','4'],
+['Quel élément Marie Curie a-t-elle nommé en hommage à son pays natal ?','Le polonium','Le radium','Le francium','L\'uranium'],
+['Combien de temps environ met la lumière du Soleil pour atteindre la Terre ?','8 minutes','8 secondes','80 minutes','8 heures'],
+['Quel chimiste, père de la chimie moderne, fut guillotiné en 1794 ?','Antoine Lavoisier','Louis Joseph Gay-Lussac','Claude Berthollet','André-Marie Ampère'],
+['Quel élément chimique la Française Marguerite Perey a-t-elle découvert en 1939 ?','Le francium','Le gallium','Le polonium','L\'actinium']]},
+{id:'screen', name:'Musique et cinéma', type:'mc', qs:[
+['Dans quel film entend-on la chanson « Libérée, délivrée » ?','La Reine des neiges','Vaiana','Raiponce','Encanto'],
+['Qui chantait « La Vie en rose » ?','Édith Piaf','Dalida','Barbara','Juliette Gréco'],
+['Quel groupe chantait « Dancing Queen » ?','ABBA','Boney M.','Bee Gees','Roxette'],
+['Quel acteur joue Driss dans « Intouchables » ?','Omar Sy','Jamel Debbouze','Gad Elmaleh','Dany Boon'],
+['Comment s\'appelle le garçon oublié dans « Maman, j\'ai raté l\'avion » ?','Kevin','Kenny','Kyle','Kirk'],
+['Quel chanteur a fait de « Petit Papa Noël » un immense succès en 1946 ?','Tino Rossi','Charles Trenet','Maurice Chevalier','Yves Montand'],
+['Qui a composé le ballet « Casse-Noisette » ?','Tchaïkovski','Mozart','Beethoven','Vivaldi'],
+['Où se déroule l\'essentiel du film « Le Père Noël est une ordure » ?','Dans une permanence téléphonique','Dans un grand magasin','Dans un commissariat','Dans un chalet de ski'],
+['Quel film français a remporté l\'Oscar du meilleur film en 2012 ?','The Artist','Le Fabuleux Destin d\'Amélie Poulain','La Môme','Un prophète'],
+['Quelle réalisatrice a reçu la Palme d\'or en 2021 pour « Titane » ?','Julia Ducournau','Justine Triet','Céline Sciamma','Coralie Fargeat']]},
+{id:'food', name:'Cuisine et boissons', type:'mc', qs:[
+['Que cache-t-on dans la galette des Rois ?','Une fève','Une pièce','Une noix','Une bague'],
+['Quel est l\'ingrédient principal du guacamole ?','L\'avocat','La tomate','Le citron vert','Le concombre'],
+['De quelle ville la bouillabaisse est-elle la spécialité ?','Marseille','Bordeaux','La Rochelle','Saint-Malo'],
+['Quel fruit à coque est l\'ingrédient principal du massepain ?','L\'amande','La noisette','La noix','La pistache'],
+['Qu\'ajoute-t-on au vin blanc pour faire un kir ?','De la crème de cassis','Du Grand Marnier','De la Chartreuse','Du Cointreau'],
+['Avec le lait de quel animal fabrique-t-on le roquefort ?','La brebis','La vache','La chèvre','La bufflonne'],
+['Quelle est l\'épice la plus chère au poids ?','Le safran','La vanille','La cardamome','La cannelle'],
+['Quel pays produit le plus de café au monde ?','Brésil','Colombie','Viêt Nam','Éthiopie'],
+['Combien de desserts compte le Noël traditionnel provençal ?','13','7','10','12'],
+['D\'où vient le nom de la tarte Tatin ?','De deux sœurs hôtelières','D\'un village de Normandie','D\'une variété de pomme','D\'un cuisinier de Louis XIV']]},
+{id:'hist', name:'Histoire', type:'mc', qs:[
+['Quel événement a eu lieu le 14 juillet 1789 ?','La prise de la Bastille','Le sacre de Napoléon','L\'armistice','La mort de Louis XVI'],
+['Qui fut le premier homme à marcher sur la Lune ?','Neil Armstrong','Buzz Aldrin','Youri Gagarine','Michael Collins'],
+['Quel roi de France était surnommé le Roi-Soleil ?','Louis XIV','Louis XVI','François Ier','Henri IV'],
+['Qui a peint la Joconde ?','Léonard de Vinci','Michel-Ange','Raphaël','Botticelli'],
+['En quelle année le mur de Berlin est-il tombé ?','1989','1979','1985','1991'],
+['Quelle bataille de 1815 mit fin au règne de Napoléon Ier ?','Waterloo','Austerlitz','Leipzig','Trafalgar'],
+['Quelle civilisation a construit le Machu Picchu ?','Les Incas','Les Aztèques','Les Mayas','Les Olmèques'],
+['En quelle année les Françaises ont-elles obtenu le droit de vote ?','1944','1918','1936','1958'],
+['Quel jour de l\'an 800 Charlemagne fut-il couronné empereur ?','Le jour de Noël','Le jour de Pâques','Le jour de la Pentecôte','Le jour de la Toussaint'],
+['Combien de temps a réellement duré la guerre de Cent Ans ?','116 ans','100 ans','99 ans','124 ans']]},
+{id:'sport', name:'Sport', type:'mc', qs:[
+['De quelle couleur est le maillot du leader du Tour de France ?','Jaune','Vert','Blanc','Rouge'],
+['Combien d\'anneaux y a-t-il sur le drapeau olympique ?','5','4','6','7'],
+['Dans quel sport voit-on un « slam dunk » ?','Basket-ball','Volley-ball','Handball','Water-polo'],
+['Sur quelle surface joue-t-on à Roland-Garros ?','Terre battue','Gazon','Surface dure','Moquette'],
+['En quelle année la France a-t-elle gagné sa première Coupe du monde de football ?','1998','1984','2000','2018'],
+['Quel pays a remporté le plus de Coupes du monde de football masculines ?','Brésil','Allemagne','Italie','Argentine'],
+['Quelle est la distance d\'un marathon ?','42,195 km','40 km','44,2 km','38,6 km'],
+['Où ont eu lieu les épreuves de surf des Jeux de Paris 2024 ?','À Tahiti','À Biarritz','À La Réunion','À Hossegor'],
+['Quel Français a remporté le Tour de France en 1985 ?','Bernard Hinault','Laurent Fignon','Raymond Poulidor','Bernard Thévenet'],
+['Au snooker, combien de points vaut la bille noire ?','7','5','6','10']]},
+{id:'lang', name:'Mots et langues', type:'mc', qs:[
+['« Gracias » veut dire merci dans quelle langue ?','Espagnol','Italien','Portugais','Roumain'],
+['Comment s\'appelle le signe placé sous le « c » de « garçon » ?','Une cédille','Un tréma','Un tilde','Une apostrophe'],
+['« Buon Natale » veut dire Joyeux Noël dans quelle langue ?','Italien','Espagnol','Portugais','Roumain'],
+['Quelle est la langue officielle du Brésil ?','Portugais','Espagnol','Français','Italien'],
+['Comment appelle-t-on souvent le pain au chocolat dans le Sud-Ouest ?','Une chocolatine','Une couque','Une gosette','Une oranaise'],
+['Quel alphabet utilise-t-on pour écrire le russe ?','Cyrillique','Latin','Grec','Géorgien'],
+['Quelle langue a le plus de locuteurs natifs ?','Chinois mandarin','Espagnol','Anglais','Hindi'],
+['« Nedeleg laouen » veut dire Joyeux Noël dans quelle langue régionale ?','Breton','Basque','Corse','Alsacien'],
+['De quel mot français vient probablement le mot « tennis » ?','Tenez','Tendon','Teneur','Tenace'],
+['Qui a écrit « La Disparition », un roman entier sans la lettre « e » ?','Georges Perec','Raymond Queneau','Boris Vian','Marcel Proust']]},
+{id:'num', name:'Le nombre mystère', type:'num', qs:[
+['Combien de jours compte une année bissextile ?',366,'jours'],
+['Combien de cases compte un échiquier ?',64,'cases'],
+['Combien de régions compte la France, outre-mer compris ?',18,'régions'],
+['Combien d\'os compte le corps humain adulte ?',206,'os'],
+['Combien de départements compte la France, outre-mer compris ?',101,'départements'],
+['En quelle année la tour Eiffel a-t-elle été inaugurée ?',1889,''],
+['Quelle est la hauteur de la tour Eiffel, en mètres, antennes comprises ?',330,'m'],
+['Quelle est l\'altitude du mont Blanc, en mètres (mesure de 2026) ?',4807,'m'],
+['Combien de marches mènent du sol au sommet de la tour Eiffel ?',1665,'marches'],
+['Quelle est la longueur de l\'équateur, en kilomètres ?',40075,'km']]},
+{id:'xmas', name:'Noël autour du monde', type:'mc', qs:[
+['Sous quelle plante s\'embrasse-t-on traditionnellement à Noël ou au Nouvel An ?','Le gui','Le houx','Le lierre','Le poinsettia'],
+['Quelle ville française se surnomme « Capitale de Noël » ?','Strasbourg','Lille','Reims','Lyon'],
+['Au Japon, quelle chaîne de restauration rapide est un repas de Noël populaire ?','KFC','McDonald\'s','Pizza Hut','Burger King'],
+['Comment s\'appellent les petites figurines de la crèche provençale ?','Les santons','Les calissons','Les bredele','Les fadas'],
+['Quel personnage inquiétant accompagne saint Nicolas dans l\'est de la France ?','Le Père Fouettard','La Befana','Le Grinch','Le Bonhomme Hiver'],
+['Dans quelle langue « Douce nuit » a-t-elle été écrite à l\'origine ?','Allemand','Anglais','Latin','Français'],
+['Quel pays offre chaque année un sapin géant à Londres, pour Trafalgar Square ?','Norvège','Suède','Danemark','Finlande'],
+['Dans quelle ville se trouve le secrétariat du Père Noël de La Poste ?','Libourne','Rovaniemi','Colmar','Chamonix'],
+['Saint Nicolas, qui a inspiré le Père Noël, était évêque dans quel pays actuel ?','Turquie','Grèce','Italie','Pays-Bas'],
+['Quelle ville alsacienne conserve une mention de l\'arbre de Noël datant de 1521 ?','Sélestat','Mulhouse','Colmar','Obernai']]}
+];
+// French interface texts, keyed by the English text used in the code. {x} is filled in at run time.
+const FR = {
+'Christmas Pub Quiz':'Le grand quiz de Noël','Christmas Pub Quiz - TV':'Le grand quiz de Noël - TV',
+'Easy':'Facile','Medium':'Moyen','Hard':'Difficile','Language':'Langue',
+'Join a game':'Rejoindre une partie','Scan the QR code on the TV, or type the room code shown on screen.':'Scannez le QR code sur la télé ou tapez le code affiché à l\'écran.',
+'Room code':'Code de la partie','Join':'Rejoindre','Host on this screen':'Animer sur cet écran',
+'Open this on the computer plugged into the TV. Players join from their phones.':'À ouvrir sur l\'ordinateur branché à la télé. Les joueurs participent avec leur téléphone.','Start hosting':'Lancer l\'animation',
+'Player':'Joueur','Online':'En ligne','Reconnecting':'Reconnexion','Connecting':'Connexion',
+'Up to 1,000':'Jusqu\'à 1 000','Be quick':'Soyez rapide','A right answer scores 500 to 1,000 points: the faster you tap, the more you get. You have {n} seconds.':'Une bonne réponse rapporte 500 à 1 000 points : plus vous répondez vite, plus vous gagnez. Vous avez {n} secondes.',
+'x1.5':'x1,5','Harder pays more':'Plus dur, plus de points','Medium questions are worth x1.25 and hard questions x1.5.':'Les questions moyennes comptent x1,25 et les difficiles x1,5.',
+'Your joker':'Votre joker','One per game. Play it on your phone at the start of a round to double all your points in that round.':'Un seul par partie. Jouez-le sur votre téléphone au début d\'une manche pour y doubler tous vos points.',
+'Golden question':'Question en or','One hidden question in every round is worth double. You will hear it coming.':'Dans chaque manche, une question cachée compte double. Vous l\'entendrez arriver.',
+'Streak bonus':'Bonus de série','3 right answers in a row: +100. Each extra one in a row adds another 100, up to +500 a question.':'3 bonnes réponses de suite : +100. Chaque réponse de plus ajoute 100, jusqu\'à +500 par question.',
+'Type a number (20 seconds). The closest guess gets +250, and anyone within 25% still scores.':'Tapez un nombre (20 secondes). Le plus proche gagne +250, et à moins de 25 % d\'écart on marque aussi.',
+'Lightning final':'Finale éclair','The last round, {name}, has {n} seconds per question and everything is worth double.':'La dernière manche, {name}, laisse {n} secondes par question et tout compte double.',
+'Bonuses stack':'Les bonus se cumulent','A joker on a golden question is worth four times the points.':'Un joker sur une question en or multiplie les points par quatre.',
+'Room {c}':'Partie {c}','Space: next':'Espace : suite','P: pause':'P : pause','F: full screen':'F : plein écran','M: sound on':'M : son activé','M: sound off':'M : son coupé',
+'End game':'Terminer','Click again to end':'Cliquez encore pour terminer',
+'Round {a} of {b}':'Manche {a} sur {b}','Question {a} of {b}':'Question {a} sur {b}','Lightning round':'Manche éclair','{n} players':'Joueurs : {n}','{n} disconnected':'Déconnectés : {n}','Join late?':'En retard ?',
+'Ready to carry on?':'On reprend ?','Phones reconnect on their own. Press Space to continue with question {n}.':'Les téléphones se reconnectent tout seuls. Appuyez sur Espace pour reprendre à la question {n}.','Continue':'Continuer',
+'Double points':'Points doublés','Waiting for players to scan the code...':'En attente des joueurs : scannez le code...','Remove {name}':'Retirer {name}',
+'Players in:':'Joueurs inscrits :','Scan to play on your phone':'Scannez pour jouer sur votre téléphone','or go to':'ou allez sur','and enter code':'et entrez le code','Who\'s playing?':'Qui joue ?',
+'Rounds':'Manches','{n} questions, about {m} min':'{n} questions, environ {m} min','Questions per round':'Questions par manche','Seconds per question':'Secondes par question',
+'10 plays every question in the round. 7 or 5 picks an even spread, still going from easy to hard.':'10 joue toutes les questions de la manche. 7 ou 5 en choisit une partie, toujours de facile à difficile.',
+'Time to answer each question. Guess the Number always gets 20 seconds and the lightning final 8 seconds.':'Temps pour répondre à chaque question. Le nombre mystère laisse toujours 20 secondes et la finale éclair 8 secondes.',
+'Categories':'Catégories','{a} of {b} selected':'{a} sur {b} choisies','Bonuses':'Bonus','Hover over ? to see what each one does':'Survolez ? pour voir l\'effet de chacun',
+'Golden question each round':'Question en or par manche','One hidden question in every round is worth double points. A fanfare plays just before it appears.':'Dans chaque manche, une question cachée compte double. Une fanfare retentit juste avant.',
+'Jokers':'Jokers','Each player gets one joker per game. They play it on their phone at the start of a round to double all their points in that round.':'Chaque joueur a un joker par partie. Il le joue sur son téléphone au début d\'une manche pour y doubler tous ses points.',
+'3 right answers in a row earn +100. Each extra one in a row adds another 100, up to +500 a question.':'3 bonnes réponses de suite rapportent +100. Chaque réponse de plus ajoute 100, jusqu\'à +500 par question.',
+'Lightning final round':'Finale éclair','The last round gets 8 seconds per question and everything in it is worth double. Guess the Number keeps 20 seconds.':'La dernière manche laisse 8 secondes par question et tout y compte double. Le nombre mystère garde 20 secondes.',
+'Auto-advance':'Enchaînement auto','The quiz moves on by itself 9 seconds after each answer is shown. Round intros and leaderboards still wait for you to press Space.':'Le quiz continue tout seul 9 secondes après chaque réponse. Les débuts de manche et les classements attendent toujours la touche Espace.',
+'Start the quiz':'Lancer le quiz','New room code':'Nouveau code','Phone link:':'Lien téléphone :','(leave empty unless the TV page is opened from a file)':'(laisser vide sauf si la page TV est ouverte depuis un fichier)',
+'Before we start':'Avant de commencer','How to score big':'Comment marquer un max','{r} rounds, {q} questions. Once you tap an answer it is locked in.':'Manches : {r}. Questions : {q}. Une réponse touchée est définitive.','Start round 1':'Lancer la manche 1',
+'Type a number: the closest guess wins, near misses still score':'Tapez un nombre : le plus proche gagne, les presque bons marquent aussi','{n} seconds per question':'{n} secondes par question','Faster answers score more':'Plus vite, plus de points',
+'Lightning round: everything worth double':'Manche éclair : tout compte double','One hidden golden question':'Une question en or cachée','Play your joker on your phone now to double your points this round.':'Jouez votre joker maintenant sur votre téléphone pour doubler vos points dans cette manche.','Jokers played:':'Jokers joués :','Let\'s go':'C\'est parti',
+'Get ready':'Préparez-vous','Answer':'Réponse','No guesses':'Aucune réponse','Type your guess on your phone':'Tapez votre réponse sur votre téléphone','Fastest:':'Le plus rapide :','in {s}s':'en {s} s','Joker':'Joker','{n} in a row':'{n} de suite',
+'Next question':'Question suivante','Round scores':'Scores de la manche','Answers':'Réponses','of {n}':'sur {n}',
+'After round {n}: {name}':'Après la manche {n} : {name}','Leaderboard':'Classement','+ {n} more players':'Et {n} de plus','Reveal the winners':'Révéler les gagnants','Next round':'Manche suivante',
+'Final results':'Résultats finaux','Merry Christmas!':'Joyeux Noël !','Longest streak:':'Plus longue série :','Fastest fingers:':'Doigts les plus rapides :','{n} times fastest':'{n} fois le plus rapide','Play again with the same players':'Rejouer avec les mêmes joueurs',
+'Game paused':'Partie en pause','Paused by {name}':'Pause demandée par {name}','Paused from the TV':'Pause demandée depuis la télé','Waiting for: {names}':'On attend : {names}','Everyone is connected':'Tout le monde est connecté',
+'Lost the page? Scan the code and type the same name to get your score back.':'Page perdue ? Scannez le code et tapez le même prénom pour retrouver votre score.','Resume':'Reprendre','Resume the game':'Reprendre la partie','Pause':'Pause','Anyone can resume from their phone, or press Space here.':'Chacun peut reprendre depuis son téléphone, ou appuyez sur Espace ici.','Back in':'Reprise dans','The game resumes in a moment...':'La partie reprend dans un instant...','Reconnecting...':'Reconnexion...',
+'Round {a}/{b}':'Manche {a}/{b}','points':'points','streak':'série','Connected to the TV':'Connecté à la télé','Connecting to the TV...':'Connexion à la télé...','(the quiz screen is not open yet)':'(l\'écran du quiz n\'est pas encore ouvert)',
+'You were removed. Join again?':'Vous avez été retiré. Revenir ?','Join the quiz':'Rejoindre le quiz','Your name':'Votre prénom','I\'m in':'Je joue','Joining...':'Connexion...',
+'You\'re in, {name}!':'C\'est bon, {name} !','Watch the TV. The quiz starts soon.':'Regardez la télé. Le quiz commence bientôt.','Watch the TV: round 1 starts soon.':'Regardez la télé : la manche 1 commence bientôt.',
+'Short break':'Petite pause','The quiz carries on in a moment.':'Le quiz reprend dans un instant.','Lightning round: double points':'Manche éclair : points doublés','Joker played: double points this round':'Joker joué : points doublés dans cette manche','Joker already used':'Joker déjà utilisé',
+'Play my joker on this round (double points)':'Jouer mon joker sur cette manche (points doublés)','You only get one joker per game.':'Vous n\'avez qu\'un joker par partie.','Playing joker...':'Joker en cours...',
+'Golden question!':'Question en or !','Double points. Get ready.':'Points doublés. Préparez-vous.','Get ready...':'Préparez-vous...','Answer locked in':'Réponse enregistrée','Waiting for the others...':'En attente des autres...','Your guess':'Votre réponse','Lock in':'Valider','Numbers only':'Chiffres uniquement',
+'Too slow!':'Trop tard !','Fastest!':'Le plus rapide !','Closest guess!':'Le plus proche !','Golden':'En or','Answer:':'Réponse :',
+'End of round {n}':'Fin de la manche {n}','You\'re number {n}':'Vous êtes numéro {n}','Look at the TV for the leaderboard.':'Regardez le classement sur la télé.','Final result':'Résultat final','You won the quiz!':'Vous avez gagné le quiz !','On the podium!':'Sur le podium !','Well played!':'Bien joué !','Watch the TV':'Regardez la télé',
+'Could not load the quiz engine':'Impossible de charger le quiz','Check the internet connection and reload.':'Vérifiez la connexion internet et rechargez la page.'
+};
+// Keep French punctuation attached to its word, so a line never starts with "?" or ":".
+const frSpaces = s => s.replace(/ ([?!:;»%])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+for (const k in FR) FR[k] = frSpaces(FR[k]);
+for (const b of BANK_FR) b.qs = b.qs.map(q => q.map(x => typeof x === 'string' ? frSpaces(x) : x));
+</script>
 <script>
 {
 /* ======================= shared ======================= */
@@ -2591,7 +2759,14 @@ const LOCAL = PRM.has('local');
 const ALPH = 'abcdefghjkmnpqrstuvwxyz23456789';
 const rid = n => Array.from({length:n},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => Number(n).toLocaleString('en-GB', {maximumFractionDigits:2});
+/* language: 'en' or 'fr'. The TV decides; phones follow what the TV tells them. */
+let LANG = 'en';
+const setLang = l => { LANG = l==='fr'?'fr':'en'; document.documentElement.lang = LANG };
+const guessLang = () => PRM.get('lang') || (/^fr/i.test(navigator.language||'')?'fr':'en');
+const tr = (s, v) => (LANG==='fr' && FR[s] || s).replace(/\{(\w+)\}/g, (m,k) => v && k in v ? v[k] : m);
+const bank = () => LANG==='fr' ? BANK_FR : BANK;
+const fmt = n => Number(n).toLocaleString(LANG==='fr'?'fr-FR':'en-GB', {maximumFractionDigits:2});
+const fmtQ = (n, unit) => unit ? fmt(n)+' '+unit : String(n); // no unit means a year: no thousands separator
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const SHAPES = [
  '<svg class="shape" viewBox="0 0 40 40"><polygon points="20,3 25,15 38,15 27.5,23.5 31.5,37 20,29 8.5,37 12.5,23.5 2,15 15,15" fill="#fff"/></svg>',
@@ -2603,9 +2778,14 @@ const CROSS = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ff
 const AVC = ['#0e3b2c','#16804f','#e89a00','#2e6fd8','#8e44ad','#c0392b','#16a085','#d35400','#2c3e50','#b8860b'];
 const avColor = s => AVC[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
 const av = name => `<span class="av" style="background:${avColor(name)}">${esc((name||'?').trim().charAt(0).toUpperCase())}</span>`;
-const DIFF = i => i<=2?'Easy':i<=6?'Medium':'Hard';
+const DIFF = i => tr(i<=2?'Easy':i<=6?'Medium':'Hard');
 const DMULT = i => i<=2?1:i<=6?1.25:1.5;
 const READ_MS = 3000, NUM_LIMIT = 20, LIGHT_LIMIT = 8;
+
+/* keep the screen awake: a phone that locks its screen drops out of the game */
+const keepAwake = () => {let lock=null;
+ const ask=async()=>{if(document.hidden||!navigator.wakeLock||(lock&&!lock.released))return;try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
+ ask();document.addEventListener('visibilitychange',ask);document.addEventListener('click',ask)};
 
 /* snow */
 (()=>{const c=document.getElementById('snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let W,H,f=[];
@@ -2625,78 +2805,92 @@ const SND = {ctx:null,on:true,
 
 /* ======================= networking ======================= */
 // PeerJS (WebRTC via the free public PeerJS broker) for real use; BroadcastChannel for same-browser rehearsal (?local)
-function hostNet(code, onMsg, onStatus){
+function hostNet(code, onMsg, onStatus, onGone){
  if(LOCAL){const bc=new BroadcastChannel('xq-'+code);bc.onmessage=e=>{const d=e.data;if(d&&d.to==='host')onMsg(d.from,d.msg)};setTimeout(()=>onStatus(true),50);
   return {send(pid,msg){bc.postMessage({to:pid,msg})}}}
  const conns=new Map();let peer;
  const start=()=>{peer=new Peer('xmasquiz-'+code,{debug:0});
-  peer.on('open',()=>onStatus(true));
-  peer.on('connection',c=>{c.on('data',d=>{if(d&&d.from){conns.set(d.from,c);onMsg(d.from,d.msg)}});c.on('close',()=>{for(const[k,v]of conns)if(v===c)conns.delete(k)})});
+  let opened=false;peer.on('open',()=>{opened=true;onStatus(true)});
+  peer.on('connection',c=>{c.on('data',d=>{if(d&&d.from){conns.set(d.from,c);onMsg(d.from,d.msg)}});c.on('close',()=>{for(const[k,v]of conns)if(v===c){conns.delete(k);onGone(k)}})});
   peer.on('disconnected',()=>{onStatus(false);setTimeout(()=>{if(!peer.destroyed)try{peer.reconnect()}catch(e){}},1500)});
-  peer.on('error',e=>{onStatus(false);if(e.type==='unavailable-id'){try{peer.destroy()}catch(_){}setTimeout(start,3000)}
+  peer.on('error',e=>{onStatus(false);
+   // Destroying the peer cuts every phone off, so only do it if the room never opened. Otherwise 'disconnected' above retries.
+   if(e.type==='unavailable-id'&&!opened){try{peer.destroy()}catch(_){}setTimeout(start,3000)}
    else if(!peer.destroyed&&peer.disconnected)setTimeout(()=>{try{peer.reconnect()}catch(_){}},2500)})};
  start();
  return {send(pid,msg){const c=conns.get(pid);if(c&&c.open)try{c.send(msg)}catch(e){}}};
 }
 function playerNet(code, pid, onMsg, onStatus){
  if(LOCAL){const bc=new BroadcastChannel('xq-'+code);bc.onmessage=e=>{const d=e.data;if(d&&d.to===pid)onMsg(d.msg)};setTimeout(()=>onStatus(true),50);
-  return {send(msg){bc.postMessage({to:'host',from:pid,msg})},kick(){}}}
- let peer=null,conn=null,timer=null,lastHeard=Date.now();
+  const api={send(msg){bc.postMessage({to:'host',from:pid,msg})}};setInterval(()=>api.send({t:'ping'}),4000);return api}
+ let peer=null,conn=null,timer=null,lastHeard=0,tries=0;
+ const linkOk=()=>!!(conn&&conn.open&&Date.now()-lastHeard<11000);
  const retry=(ms=2000)=>{clearTimeout(timer);timer=setTimeout(connect,ms)};
- const openConn=()=>{try{conn&&conn.close()}catch(e){}conn=peer.connect('xmasquiz-'+code,{reliable:true});const me=conn;
-  me.on('open',()=>{if(me!==conn)return;lastHeard=Date.now();onStatus(true);api.send({t:'hello'})});
+ const drop=()=>{const p=peer;peer=null;conn=null;tries=0;if(p)try{p.destroy()}catch(e){}};
+ const openConn=()=>{const old=conn;tries++;conn=peer.connect('xmasquiz-'+code,{reliable:true});const me=conn;lastHeard=Date.now();
+  if(old)try{old.close()}catch(e){}
+  if(!me){retry();return}
+  me.on('open',()=>{if(me!==conn)return;tries=0;lastHeard=Date.now();onStatus(true);api.send({t:'hello'})});
   me.on('data',m=>{if(me!==conn)return;lastHeard=Date.now();onMsg(m)});
-  me.on('close',()=>{if(me!==conn)return;onStatus(false);retry()});me.on('error',()=>{if(me===conn)retry()})};
- const connect=()=>{if(!peer||peer.destroyed){peer=new Peer({debug:0});
-   peer.on('open',openConn);
-   peer.on('error',e=>{onStatus(false,e.type);if(e.type==='peer-unavailable')retry(2500);else{try{peer.destroy()}catch(_){}retry(2500)}});
-   peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}})}
-  else if(peer.open)openConn();else retry()};
- const api={send(msg){if(conn&&conn.open)try{conn.send({from:pid,msg})}catch(e){}},kick(){lastHeard=0}};
+  me.on('close',()=>{if(me!==conn)return;onStatus(false);retry(500)});me.on('error',()=>{if(me===conn)retry()})};
+ const connect=()=>{if(linkOk())return;
+  if(tries>=3)drop(); // stuck: start again from scratch
+  if(!peer||peer.destroyed){const p=peer=new Peer({debug:0});
+   p.on('open',()=>{if(p===peer&&!linkOk())openConn()});
+   p.on('error',e=>{if(p!==peer)return;
+    if(e.type==='peer-unavailable'){onStatus(false,e.type);tries=0;retry(2500);return}
+    // The matchmaking server is only needed to connect. If the link to the TV works, losing that server must not cut it.
+    if(linkOk())return;
+    onStatus(false,e.type);drop();retry(2500)});
+   p.on('disconnected',()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(_){}},1500))}
+  else if(peer.open)openConn();else{tries++;retry()}};
+ const api={send(msg){if(conn&&conn.open)try{conn.send({from:pid,msg})}catch(e){}}};
  connect();
- setInterval(()=>{api.send({t:'ping'});if(Date.now()-lastHeard>11000){onStatus(false);lastHeard=Date.now();openConn&&peer&&peer.open?openConn():retry(100)}},4000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!(conn&&conn.open))retry(100)});
+ const check=()=>{api.send({t:'ping'});if(Date.now()-lastHeard>11000){onStatus(false);retry(0);lastHeard=Date.now()-3000;if(conn&&conn.open)try{const c=conn;conn=null;c.close()}catch(e){}}};
+ setInterval(check,4000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(linkOk())api.send({t:'ping'});else retry(0)});
  return api;
 }
 
 /* ======================= landing ======================= */
 function landing(){
- const L=LOCAL?'&local':'';
- $app.innerHTML=`<div class="land"><h1>Christmas Pub Quiz</h1>
- <div class="card"><h2>Join a game</h2><p style="margin:0">Scan the QR code on the TV, or type the room code shown on screen.</p>
- <form id="jf"><input id="jc" placeholder="Room code" autocomplete="off" autocapitalize="characters" maxlength="8"><div style="height:10px"></div><button class="btn" style="width:100%">Join</button></form></div>
- <div class="card"><h2>Host on this screen</h2><p style="margin:0">Open this on the computer plugged into the TV. Players join from their phones.</p><a class="btn" style="display:grid;place-items:center;min-height:52px;border-radius:16px;text-decoration:none;font-weight:600" href="?host${L}">Start hosting</a></div></div>`;
+ setLang(guessLang());const L=(LOCAL?'&local':'')+(LANG==='fr'?'&lang=fr':'');document.title=tr('Christmas Pub Quiz');
+ $app.innerHTML=`<div class="land"><h1>${tr('Christmas Pub Quiz')}</h1>
+ <div class="card"><h2>${tr('Join a game')}</h2><p style="margin:0">${tr('Scan the QR code on the TV, or type the room code shown on screen.')}</p>
+ <form id="jf"><input id="jc" placeholder="${tr('Room code')}" autocomplete="off" autocapitalize="characters" maxlength="8"><div style="height:10px"></div><button class="btn" style="width:100%">${tr('Join')}</button></form></div>
+ <div class="card"><h2>${tr('Host on this screen')}</h2><p style="margin:0">${tr('Open this on the computer plugged into the TV. Players join from their phones.')}</p><a class="btn" style="display:grid;place-items:center;min-height:52px;border-radius:16px;text-decoration:none;font-weight:600" href="?host${L}">${tr('Start hosting')}</a></div></div>`;
  document.getElementById('jf').onsubmit=e=>{e.preventDefault();const c=document.getElementById('jc').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c)location.search='?join='+c+L};
 }
 
 /* ======================= HOST ======================= */
 function host(){
- document.title='Christmas Pub Quiz - TV';
  const KEY='xq-host';
- const defaults={cats:BANK.map(b=>b.id),perRound:10,limit:15,golden:true,jokers:true,streaks:true,lightning:true,auto:false,playerUrl:''};
+ const defaults={cats:BANK.map(b=>b.id),perRound:10,limit:15,golden:true,jokers:true,streaks:true,lightning:true,auto:false,playerUrl:'',lang:PRM.get('lang')==='fr'?'fr':'en'};
  let S=store.get(KEY);
  const fresh=()=>({code:rid(5),phase:'lobby',settings:{...defaults,...(S&&S.settings||{})},plan:[],r:0,q:0,players:{},log:{}});
  if(!S||!S.code)S=fresh();
  S.settings={...defaults,...S.settings};
+ const applyLang=()=>{setLang(S.settings.lang);document.title=tr('Christmas Pub Quiz - TV')};applyLang();keepAwake();
  const resumable=S.phase!=='lobby'&&S.phase!=='final';
- if(['read','open','golden'].includes(S.phase))S.phase='resume';
+ if(['read','open','golden'].includes(S.phase)){S.phase='resume';S.pause=null}
+ if(S.pause)S.pause.cd=0;
  const save=()=>store.set(KEY,S);
- let online=false,timers=[],deadline=0,openedAt=0;
+ let online=false,timers=[],deadline=0,openedAt=0,tickId=0;
  const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
  const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
  const seen={}; // pid -> last message time (not persisted)
  const isOn=pid=>(seen[pid]||0)>Date.now()-12000;
 
  const playerBase=()=>{if(S.settings.playerUrl)return S.settings.playerUrl.replace(/[?#].*$/,'');return location.href.replace(/[?#].*$/,'')};
- const joinUrl=()=>playerBase()+'?join='+S.code+(LOCAL?'&local':'');
+ const joinUrl=()=>playerBase()+'?join='+S.code+(LANG==='fr'?'&lang=fr':'')+(LOCAL?'&local':'');
  const qrSvg=(txt,cell)=>{try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:cell,margin:2,scalable:true})}catch(e){return ''}};
 
- const net=hostNet(S.code,onMsg,ok=>{online=ok;const d=document.getElementById('netdot');if(d)d.className='dot'+(ok?'':' bad');const t=document.getElementById('nettxt');if(t)t.textContent=ok?'Online':'Reconnecting'});
+ const net=hostNet(S.code,onMsg,ok=>{online=ok;const d=document.getElementById('netdot');if(d)d.className='dot'+(ok?'':' bad');const t=document.getElementById('nettxt');if(t)t.textContent=tr(ok?'Online':'Reconnecting')},pid=>{seen[pid]=0;watchPlayers()});
 
  /* ---- plan ---- */
  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  function buildPlan(){
-  const st=S.settings,n=st.perRound,cats=BANK.filter(b=>st.cats.includes(b.id));
+  const st=S.settings,n=st.perRound,cats=bank().filter(b=>st.cats.includes(b.id));
   const idx=n>=10?[...Array(10).keys()]:Array.from({length:n},(_,i)=>Math.round(i*9/(n-1)));
   S.plan=cats.map((b,ri)=>{const qs=idx.map(i=>{const d=b.qs[i];
     if(b.type==='num')return{type:'num',text:d[0],answer:d[1],unit:d[2],diff:i};
@@ -2705,14 +2899,14 @@ function host(){
    return{id:b.id,name:b.name,type:b.type,qs,golden:st.golden?1+Math.floor(Math.random()*(qs.length-1)):-1,lightning:last}});
  }
  function rulesList(){const st=S.settings,pl=S.plan,last=pl[pl.length-1],L=[];
-  L.push({b:'Up to 1,000',t:'Be quick',d:`A right answer scores 500 to 1,000 points: the faster you tap, the more you get. You have ${st.limit} seconds.`});
-  L.push({b:'x1.5',t:'Harder pays more',d:'Medium questions are worth x1.25 and hard questions x1.5.'});
-  if(st.jokers)L.push({b:'x2',t:'Your joker',d:'One per game. Play it on your phone at the start of a round to double all your points in that round.'});
-  if(st.golden)L.push({b:'x2',t:'Golden question',d:'One hidden question in every round is worth double. You will hear it coming.'});
-  if(st.streaks)L.push({b:'+500',t:'Streak bonus',d:'3 right answers in a row: +100. Each extra one in a row adds another 100, up to +500 a question.'});
-  if(pl.some(r=>r.type==='num'))L.push({b:'+250',t:'Guess the Number',d:'Type a number (20 seconds). The closest guess gets +250, and anyone within 25% still scores.'});
-  if(last&&last.lightning)L.push({b:'x2',t:'Lightning final',d:`The last round, ${last.name}, has ${LIGHT_LIMIT} seconds per question and everything is worth double.`});
-  if(st.jokers&&st.golden)L.push({b:'x4',t:'Bonuses stack',d:'A joker on a golden question is worth four times the points.'});
+  L.push({b:tr('Up to 1,000'),t:tr('Be quick'),d:tr('A right answer scores 500 to 1,000 points: the faster you tap, the more you get. You have {n} seconds.',{n:st.limit})});
+  L.push({b:tr('x1.5'),t:tr('Harder pays more'),d:tr('Medium questions are worth x1.25 and hard questions x1.5.')});
+  if(st.jokers)L.push({b:tr('x2'),t:tr('Your joker'),d:tr('One per game. Play it on your phone at the start of a round to double all your points in that round.')});
+  if(st.golden)L.push({b:tr('x2'),t:tr('Golden question'),d:tr('One hidden question in every round is worth double. You will hear it coming.')});
+  if(st.streaks)L.push({b:tr('+500'),t:tr('Streak bonus'),d:tr('3 right answers in a row: +100. Each extra one in a row adds another 100, up to +500 a question.')});
+  if(pl.some(r=>r.type==='num'))L.push({b:tr('+250'),t:bank().find(b=>b.type==='num').name,d:tr('Type a number (20 seconds). The closest guess gets +250, and anyone within 25% still scores.')});
+  if(last&&last.lightning)L.push({b:tr('x2'),t:tr('Lightning final'),d:tr('The last round, {name}, has {n} seconds per question and everything is worth double.',{name:last.name,n:LIGHT_LIMIT})});
+  if(st.jokers&&st.golden)L.push({b:tr('x4'),t:tr('Bonuses stack'),d:tr('A joker on a golden question is worth four times the points.')});
   return L}
  const cur=()=>S.plan[S.r]&&S.plan[S.r].qs[S.q];
  const qkey=()=>S.r+'-'+S.q;
@@ -2726,15 +2920,21 @@ function host(){
   const wasOn=isOn(pid);seen[pid]=Date.now();
   const p=S.players[pid];
   if(m.t==='join'){
-   let name=String(m.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
+   let name=String(m.name||'').replace(/\s+/g,' ').trim().slice(0,16)||tr('Player');
+   // Same name as someone who dropped out: this is that person coming back from a new tab or browser, so give them their score back.
+   if(!p){const old=Object.keys(S.players).find(id=>id!==pid&&!isOn(id)&&S.players[id].name.toLowerCase()===name.toLowerCase());
+    if(old){S.players[pid]=S.players[old];delete S.players[old];for(const l of Object.values(S.log))if(l[old]){l[pid]=l[old];delete l[old]}save();render();broadcast();return}}
    const taken=n=>Object.entries(S.players).some(([id,q])=>id!==pid&&q.name.toLowerCase()===n.toLowerCase());
    if(taken(name)){let k=2;while(taken(name+' '+k))k++;name=name+' '+k}
    if(p)p.name=name;else{S.players[pid]={name,score:0,streak:0,best:0,fast:0,joker:null,ans:{},last:null};SND.join()}
    save();render();sendView(pid);return;
   }
-  if(!p){net.send(pid,{t:'view',phase:'needname'});return}
+  if(!p){net.send(pid,{t:'view',phase:'needname',lang:LANG});return}
   if(!wasOn&&S.phase==='lobby')render();
-  if(m.t==='hello'||m.t==='ping'){sendView(pid);if(!wasOn)renderLight();return}
+  if(m.t==='hello'||m.t==='ping'){sendView(pid);if(!wasOn){renderLight();watchPlayers()}return}
+  if(m.t==='pause'){pause(p.name);return}
+  if(m.t==='resume'){if(S.pause)resume();else if(S.phase==='resume')next();return}
+  if(S.pause)return; // answers sent just before a pause are sent again by the phone afterwards
   if(m.t==='joker'&&S.settings.jokers&&S.phase==='intro'&&p.joker==null){p.joker=S.r;save();render();sendView(pid);return}
   if(m.t==='answer'&&S.phase==='open'&&m.key===qkey()&&!p.ans[m.key]){
    const q=cur(),lim=limitFor(S.plan[S.r],q)*1000;
@@ -2744,23 +2944,46 @@ function host(){
    if(q.type==='mc'){const c=Number(m.choice);if(!(c>=0&&c<4))return;p.ans[m.key]={c,ms}}
    else{const v=Number(m.value);if(!isFinite(v))return;p.ans[m.key]={v,ms}}
    save();sendView(pid);renderLight();
-   const pending=Object.keys(S.players).filter(id=>isOn(id)&&!S.players[id].ans[qkey()]);
-   if(!pending.length){clearT();later(reveal,700)}
+   checkAllIn();
   }
  }
+ function checkAllIn(){if(S.phase!=='open'||S.pause)return;
+  const on=Object.keys(S.players).filter(isOn);
+  if(on.length&&on.every(id=>S.players[id].ans[qkey()])){clearT();later(reveal,700)}}
+
+ /* ---- pause ---- */
+ const inGame=()=>['rules','intro','golden','read','open','reveal','board'].includes(S.phase);
+ const missing=()=>Object.keys(S.players).filter(id=>!isOn(id));
+ function pause(by){if(S.pause||!inGame())return;
+  clearT();S.pause={by:by||'',el:S.phase==='open'?Date.now()-openedAt:0,cd:0};go(S.phase)}
+ function resume(){if(!S.pause||S.pause.cd)return;
+  if(!['golden','read','open'].includes(S.phase))return unpause();
+  S.pause.cd=3;go(S.phase);SND.last(); // count everyone back in before a running question
+  const step=()=>{S.pause.cd--;if(!S.pause.cd)return unpause();const n=document.getElementById('cd');if(n)n.textContent=S.pause.cd;SND.last();later(step,1000)};later(step,1000)}
+ function unpause(){const el=S.pause.el;S.pause=null;clearT();
+  if(S.phase==='golden')startQ();else if(S.phase==='read')read();else if(S.phase==='open')open(el);
+  else{go(S.phase);if(S.phase==='reveal'&&S.settings.auto)later(next,9000)}}
+ let lastMissing='';
+ function watchPlayers(){const ids=missing(),k=ids.join();
+  const o=document.getElementById('offl');if(o){o.textContent=ids.length?tr('{n} disconnected',{n:ids.length}):'';o.classList.toggle('hide',!ids.length)}
+  if(k===lastMissing)return;lastMissing=k;
+  if(S.pause){const w=document.getElementById('waiting'),l=document.getElementById('plist2');if(w)w.innerHTML=waitingHtml();if(l)l.innerHTML=chipsHtml();broadcast()}}
+ setInterval(watchPlayers,1000);
 
  /* ---- per-player view ---- */
  function viewFor(pid){
   const p=S.players[pid],round=S.plan[S.r],q=cur(),key=qkey();
-  const v={t:'view',phase:S.phase,name:p.name,score:p.score,rank:rankOf(pid),n:Object.keys(S.players).length,streak:p.streak};
+  const v={t:'view',lang:LANG,gid:S.gid,phase:S.phase,canPause:inGame()&&!S.pause,name:p.name,score:p.score,rank:rankOf(pid),n:Object.keys(S.players).length,streak:p.streak};
   if(round){v.round={n:S.r+1,of:S.plan.length,name:round.name,qn:S.q+1,qof:round.qs.length,lightning:round.lightning};
    v.joker={on:S.settings.jokers,used:p.joker!=null,here:p.joker===S.r}}
+  if(S.pause){v.paused={by:S.pause.by,cd:!!S.pause.cd,missing:missing().map(id=>S.players[id].name)};return v} // the question stays hidden while paused
+  if(S.phase==='open')v.el=Date.now()-openedAt;
   if(q&&['read','open','reveal','golden'].includes(S.phase)){
    v.q={key,type:q.type,text:q.text,unit:q.unit||'',golden:S.q===round.golden,limit:limitFor(round,q),diff:DIFF(q.diff)};
    if(S.phase!=='golden'&&S.phase!=='read'&&q.type==='mc')v.q.opts=q.opts;
    const a=p.ans[key];v.my=a?{c:a.c,v:a.v}:null;
    if(S.phase==='reveal'){const L=S.log[key]||{};v.res=L[pid]||{pts:0,ok:false};
-    v.res.answer=q.type==='mc'?q.opts[q.correct]:fmt(q.answer)+(q.unit?' '+q.unit:'')}
+    v.res.answer=q.type==='mc'?q.opts[q.correct]:fmtQ(q.answer,q.unit)}
   }
   if(S.phase==='final'){v.final=true}
   if(S.phase==='rules')v.rules=rulesList();
@@ -2772,19 +2995,20 @@ function host(){
 
  /* ---- flow ---- */
  function go(phase){S.phase=phase;save();render();broadcast()}
- function startGame(){if(!S.settings.cats.length)return;SND.init();buildPlan();S.r=0;S.q=0;S.log={};
+ function startGame(){if(!S.settings.cats.length)return;SND.init();buildPlan();S.gid=rid(4);S.pause=null;S.r=0;S.q=0;S.log={};
   for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.best=0;p.fast=0;p.joker=null;p.ans={};p.last=null;p.prev=0}
   go('rules');SND.bells()}
  function intro(){clearT();ranked().forEach((p,i)=>S.players[p.id].prev=i+1);go('intro');SND.bells()}
  function startQ(){clearT();const round=S.plan[S.r];
   if(S.q===round.golden){go('golden');SND.golden();later(read,2800)}else read()}
  function read(){go('read');later(open,READ_MS)}
- function open(){const round=S.plan[S.r],q=cur();openedAt=Date.now();deadline=openedAt+limitFor(round,q)*1000;go('open');
-  let lastSec=99;(function tick(){if(S.phase!=='open')return;const left=Math.max(0,deadline-Date.now());const sec=Math.ceil(left/1000);
+ function open(el=0){const round=S.plan[S.r],q=cur(),id=++tickId;openedAt=Date.now()-el;deadline=openedAt+limitFor(round,q)*1000;go('open');
+  let lastSec=99;(function tick(){if(S.phase!=='open'||S.pause||id!==tickId)return;const left=Math.max(0,deadline-Date.now());const sec=Math.ceil(left/1000);
    const ring=document.getElementById('ringc'),n=document.getElementById('ringn'),total=limitFor(round,q)*1000;
    if(ring){ring.style.strokeDashoffset=String(565*(1-left/total));n.textContent=sec;n.parentElement.classList.toggle('low',sec<=5)}
    if(sec!==lastSec&&sec<=5&&sec>0){sec<=3?SND.last():SND.tick()}lastSec=sec;
-   if(left<=0){reveal();return}requestAnimationFrame(tick)})()}
+   if(left<=0){reveal();return}requestAnimationFrame(tick)})();
+  if(el)checkAllIn()}
  function reveal(){if(S.phase!=='open')return;clearT();const round=S.plan[S.r],q=cur(),key=qkey(),L={};const st=S.settings;
   const golden=S.q===round.golden?2:1,light=round.lightning?2:1,lim=limitFor(round,q)*1000;
   let closestErr=Infinity;
@@ -2802,37 +3026,38 @@ function host(){
   if(fastest){S.players[fastest].fast++;L[fastest].fastest=true}
   S.log[key]=L;SND.reveal();go('reveal');
   if(st.auto)later(next,9000)}
- function next(){SND.init();clearT();const round=S.plan[S.r];
+ function next(){SND.init();if(S.pause)return resume();if(S.phase==='golden'||S.phase==='read')return;clearT();const round=S.plan[S.r];
   switch(S.phase){
    case 'lobby':return startGame();
    case 'resume':return startQ();
    case 'rules':return intro();
    case 'intro':return startQ();
-   case 'golden':case 'read':return;
    case 'open':return reveal();
    case 'reveal':if(S.q<round.qs.length-1){S.q++;return startQ()}return go('board');
    case 'board':if(S.r<S.plan.length-1){S.r++;S.q=0;return intro()}SND.fanfare();return go('final');
   }}
 
  /* ---- render ---- */
- const foot=()=>`<div class="foot"><span class="status"><span id="netdot" class="dot${online?'':' bad'}"></span><span id="nettxt">${online?'Online':'Connecting'}</span></span>
-  <span>Room ${esc(S.code.toUpperCase())}</span><span class="grow"></span><span>Space: next &middot; F: full screen &middot; M: sound ${SND.on?'on':'off'}</span>
-  ${S.phase!=='lobby'?'<button class="btn2" id="endBtn">End game</button>':''}</div>`;
+ const foot=()=>`<div class="foot"><span class="status"><span id="netdot" class="dot${online?'':' bad'}"></span><span id="nettxt">${tr(online?'Online':'Connecting')}</span></span>
+  <span>${tr('Room {c}',{c:esc(S.code.toUpperCase())})}</span><span class="grow"></span><span>${[tr('Space: next'),...(inGame()?[tr('P: pause')]:[]),tr('F: full screen'),tr(SND.on?'M: sound on':'M: sound off')].join(' &middot; ')}</span>
+  ${inGame()&&!S.pause?`<button class="btn2" id="pauseBtn">${tr('Pause')}</button>`:''}
+  ${S.phase!=='lobby'?`<button class="btn2" id="endBtn">${tr('End game')}</button>`:''}</div>`;
  function top(){const round=S.plan[S.r],q=cur();if(!round)return'';
-  return`<div class="top"><span class="pill">Round ${S.r+1} of ${S.plan.length}</span><span class="pill">${esc(round.name)}</span>
-  ${q&&!['intro','board'].includes(S.phase)?`<span class="pill">Question ${S.q+1} of ${round.qs.length}</span><span class="pill">${DIFF(q.diff)}${DMULT(q.diff)>1?' &times;'+DMULT(q.diff):''}</span>`:''}
-  ${round.lightning?'<span class="pill red">Lightning round &times;2</span>':''}
-  ${q&&S.q===round.golden&&!['intro','board'].includes(S.phase)?'<span class="pill gold">Golden question &times;2</span>':''}
-  <span class="grow"></span><span>${Object.keys(S.players).length} players</span></div>`}
- const miniQr=()=>`<div class="miniqr">${qrSvg(joinUrl(),3)}<div>Join late? ${esc(S.code.toUpperCase())}</div></div>`;
+  return`<div class="top"><span class="pill">${tr('Round {a} of {b}',{a:S.r+1,b:S.plan.length})}</span><span class="pill">${esc(round.name)}</span>
+  ${q&&!['intro','board'].includes(S.phase)?`<span class="pill">${tr('Question {a} of {b}',{a:S.q+1,b:round.qs.length})}</span><span class="pill">${DIFF(q.diff)}${DMULT(q.diff)>1?' &times;'+fmt(DMULT(q.diff)):''}</span>`:''}
+  ${round.lightning?`<span class="pill red">${tr('Lightning round')} &times;2</span>`:''}
+  ${q&&S.q===round.golden&&!['intro','board'].includes(S.phase)?`<span class="pill gold">${tr('Golden question')} &times;2</span>`:''}
+  <span class="grow"></span><span id="offl" class="off2${missing().length?'':' hide'}">${tr('{n} disconnected',{n:missing().length})}</span><span>${tr('{n} players',{n:Object.keys(S.players).length})}</span></div>`}
+ const miniQr=()=>`<div class="miniqr">${qrSvg(joinUrl(),3)}<div>${tr('Join late?')} ${esc(S.code.toUpperCase())}</div></div>`;
 
  function render(){
   const ph=S.phase;let h='';
-  if(ph==='lobby')h=lobbyHtml();
+  if(S.pause)h=pauseHtml();
+  else if(ph==='lobby')h=lobbyHtml();
   else if(ph==='rules')h=rulesHtml();
-  else if(ph==='resume')h=`${top()}<div class="center"><div class="roundNo">Game paused</div><div class="roundName" style="font-size:7vh">Ready to carry on?</div><div class="hint">Phones reconnect on their own. Press Space to continue with question ${S.q+1}.</div><button class="btn" id="nextBtn">Continue</button></div>`;
+  else if(ph==='resume')h=`${top()}<div class="center"><div class="roundNo">${tr('Game paused')}</div><div class="roundName" style="font-size:7vh">${tr('Ready to carry on?')}</div><div class="hint">${tr('Phones reconnect on their own. Press Space to continue with question {n}.',{n:S.q+1})}</div><button class="btn" id="nextBtn">${tr('Continue')}</button></div>`;
   else if(ph==='intro')h=introHtml();
-  else if(ph==='golden')h=`${top()}<div class="center"><div class="goldBig">Golden question</div><div class="rules"><span class="pill gold">Double points</span></div></div>`;
+  else if(ph==='golden')h=`${top()}<div class="center"><div class="goldBig">${tr('Golden question')}</div><div class="rules"><span class="pill gold">${tr('Double points')}</span></div></div>`;
   else if(['read','open','reveal'].includes(ph))h=questionHtml();
   else if(ph==='board')h=boardHtml();
   else if(ph==='final')h=finalHtml();
@@ -2843,90 +3068,101 @@ function host(){
   const a=document.getElementById('anscount');if(a&&S.phase==='open'){a.textContent=Object.values(S.players).filter(p=>p.ans[qkey()]).length}
   if(S.phase==='lobby'){const pl=document.getElementById('plist');if(pl)pl.innerHTML=playersHtml();const c=document.getElementById('pcount');if(c)c.textContent=Object.keys(S.players).length;bindKick()}
  }
- const playersHtml=()=>{const ps=Object.entries(S.players);if(!ps.length)return'<div class="hint" style="font-size:2.4vh">Waiting for players to scan the code...</div>';
-  return ps.map(([id,p])=>`<span class="chip${isOn(id)?'':' off'}">${av(p.name)}${esc(p.name)}<button data-kick="${esc(id)}" aria-label="Remove ${esc(p.name)}">x</button></span>`).join('')};
+ const playersHtml=()=>{const ps=Object.entries(S.players);if(!ps.length)return`<div class="hint" style="font-size:2.4vh">${tr('Waiting for players to scan the code...')}</div>`;
+  return ps.map(([id,p])=>`<span class="chip${isOn(id)?'':' off'}">${av(p.name)}${esc(p.name)}<button data-kick="${esc(id)}" aria-label="${tr('Remove {name}',{name:esc(p.name)})}">x</button></span>`).join('')};
+ const chipsHtml=()=>Object.entries(S.players).map(([id,p])=>`<span class="chip${isOn(id)?'':' off'}">${av(p.name)}${esc(p.name)}</span>`).join('');
+ const waitingHtml=()=>{const m=missing().map(id=>`<b>${esc(S.players[id].name)}</b>`);return m.length?tr('Waiting for: {names}',{names:m.join(', ')}):tr('Everyone is connected')};
+ function pauseHtml(){const p=S.pause;if(p.cd)return`${top()}<div class="center"><div class="roundNo">${tr('Back in')}</div><div class="goldBig" id="cd" style="font-size:26vh">${p.cd}</div></div>`;
+  return`${top()}<div class="center"><div class="roundNo">${p.by?tr('Paused by {name}',{name:esc(p.by)}):tr('Paused from the TV')}</div><div class="roundName" style="font-size:9vh">${tr('Game paused')}</div>
+  <div class="pauseRow">${miniQr()}<div class="pauseInfo"><div class="waiting" id="waiting">${waitingHtml()}</div><div class="players" id="plist2">${chipsHtml()}</div>
+  <div class="hint" style="font-size:2.4vh">${tr('Lost the page? Scan the code and type the same name to get your score back.')}</div></div></div>
+  <button class="btn" id="nextBtn">${tr('Resume')}</button><div class="hint">${tr('Anyone can resume from their phone, or press Space here.')}</div></div>`}
  function lobbyHtml(){const st=S.settings;
-  const nq=BANK.filter(b=>st.cats.includes(b.id)).length*st.perRound;
+  const nq=bank().filter(b=>st.cats.includes(b.id)).length*st.perRound;
   const mins=Math.round((nq*(READ_MS/1000+st.limit+9)+st.cats.length*25)/60);
-  return`<div class="top"><span class="pill gold">Christmas Pub Quiz</span><span class="grow"></span><span><span id="pcount">${Object.keys(S.players).length}</span> players in</span></div>
+  return`<div class="top"><span class="pill gold">${tr('Christmas Pub Quiz')}</span><span class="grow"></span><span>${tr('Players in:')} <span id="pcount">${Object.keys(S.players).length}</span></span>
+   <label>${tr('Language')} <select id="lang" class="lang">${[['en','English'],['fr','Français']].map(([k,l])=>`<option value="${k}" ${k===LANG?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <div class="lobby"><div class="lobbyMain">
    <div class="joinCard"><div class="qr">${qrSvg(joinUrl(),8)}</div>
-    <div class="joinInfo"><div class="big">Scan to play on your phone</div><div>or go to <span class="url">${esc(playerBase())}</span> and enter code</div><div class="code">${esc(S.code.toUpperCase())}</div></div></div>
-   <div class="side"><h1>Who's playing?</h1><div class="players" id="plist">${playersHtml()}</div></div></div>
+    <div class="joinInfo"><div class="big">${tr('Scan to play on your phone')}</div><div>${tr('or go to')} <span class="url">${esc(playerBase())}</span> ${tr('and enter code')}</div><div class="code">${esc(S.code.toUpperCase())}</div></div></div>
+   <div class="side"><h1>${tr('Who\'s playing?')}</h1><div class="players" id="plist">${playersHtml()}</div></div></div>
   <div class="setBoxes">
-   <div class="settings"><h3>Rounds <span class="hint">${nq} questions, about ${mins} min</span></h3>
-    <div class="toggles col"><label data-tip="10 plays every question in the round. 7 or 5 picks an even spread, still going from easy to hard.">Questions per round <span class="q">?</span> <select id="perRound">${[10,7,5].map(n=>`<option ${n===st.perRound?'selected':''}>${n}</option>`).join('')}</select></label>
-     <label data-tip="Time to answer each question. Guess the Number always gets 20 seconds and the lightning final 8 seconds.">Seconds per question <span class="q">?</span> <select id="limit">${[10,15,20,25].map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select></label></div></div>
-   <div class="settings"><h3>Categories <span class="hint">${st.cats.length} of ${BANK.length} selected</span></h3>
-    <div class="cats">${BANK.map(b=>`<label><input type="checkbox" data-cat="${b.id}" ${st.cats.includes(b.id)?'checked':''}>${esc(b.name)}</label>`).join('')}</div></div>
-   <div class="settings right"><h3>Bonuses <span class="hint">Hover over ? to see what each one does</span></h3>
-    <div class="toggles">${[['golden','Golden question each round','One hidden question in every round is worth double points. A fanfare plays just before it appears.'],['jokers','Jokers','Each player gets one joker per game. They play it on their phone at the start of a round to double all their points in that round.'],['streaks','Streak bonus','3 right answers in a row earn +100. Each extra one in a row adds another 100, up to +500 a question.'],['lightning','Lightning final round','The last round gets 8 seconds per question and everything in it is worth double. Guess the Number keeps 20 seconds.'],['auto','Auto-advance','The quiz moves on by itself 9 seconds after each answer is shown. Round intros and leaderboards still wait for you to press Space.']].map(([k,l,tip])=>`<label data-tip="${tip}"><input type="checkbox" data-opt="${k}" ${st[k]?'checked':''}>${l} <span class="q">?</span></label>`).join('')}</div></div></div>
-  <div class="startRow"><button class="btn" id="nextBtn">Start the quiz</button><button class="btn2" id="newRoom">New room code</button>
-   <span class="hint">Phone link: <input id="purl" value="${esc(st.playerUrl)}" placeholder="${esc(location.href.replace(/[?#].*$/,''))}" style="width:22vw;background:var(--pine2);border:0;border-radius:6px;padding:2px 6px;color:var(--snow)"> (leave empty unless the TV page is opened from a file)</span></div></div>`}
- function rulesHtml(){return`<div class="center"><div class="roundNo">Before we start</div><h1 style="font-size:7vh">How to score big</h1>
+   <div class="settings"><h3>${tr('Rounds')} <span class="hint">${tr('{n} questions, about {m} min',{n:nq,m:mins})}</span></h3>
+    <div class="toggles col"><label data-tip="${tr('10 plays every question in the round. 7 or 5 picks an even spread, still going from easy to hard.')}">${tr('Questions per round')} <span class="q">?</span> <select id="perRound">${[10,7,5].map(n=>`<option ${n===st.perRound?'selected':''}>${n}</option>`).join('')}</select></label>
+     <label data-tip="${tr('Time to answer each question. Guess the Number always gets 20 seconds and the lightning final 8 seconds.')}">${tr('Seconds per question')} <span class="q">?</span> <select id="limit">${[10,15,20,25].map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select></label></div></div>
+   <div class="settings"><h3>${tr('Categories')} <span class="hint">${tr('{a} of {b} selected',{a:st.cats.length,b:BANK.length})}</span></h3>
+    <div class="cats">${bank().map(b=>`<label><input type="checkbox" data-cat="${b.id}" ${st.cats.includes(b.id)?'checked':''}>${esc(b.name)}</label>`).join('')}</div></div>
+   <div class="settings right"><h3>${tr('Bonuses')} <span class="hint">${tr('Hover over ? to see what each one does')}</span></h3>
+    <div class="toggles">${[['golden','Golden question each round','One hidden question in every round is worth double points. A fanfare plays just before it appears.'],['jokers','Jokers','Each player gets one joker per game. They play it on their phone at the start of a round to double all their points in that round.'],['streaks','Streak bonus','3 right answers in a row earn +100. Each extra one in a row adds another 100, up to +500 a question.'],['lightning','Lightning final round','The last round gets 8 seconds per question and everything in it is worth double. Guess the Number keeps 20 seconds.'],['auto','Auto-advance','The quiz moves on by itself 9 seconds after each answer is shown. Round intros and leaderboards still wait for you to press Space.']].map(([k,l,tip])=>`<label data-tip="${tr(tip)}"><input type="checkbox" data-opt="${k}" ${st[k]?'checked':''}>${tr(l)} <span class="q">?</span></label>`).join('')}</div></div></div>
+  <div class="startRow"><button class="btn" id="nextBtn">${tr('Start the quiz')}</button><button class="btn2" id="newRoom">${tr('New room code')}</button>
+   <span class="hint">${tr('Phone link:')} <input id="purl" value="${esc(st.playerUrl)}" placeholder="${esc(location.href.replace(/[?#].*$/,''))}" style="width:22vw;background:var(--pine2);border:0;border-radius:6px;padding:2px 6px;color:var(--snow)"> ${tr('(leave empty unless the TV page is opened from a file)')}</span></div></div>`}
+ function rulesHtml(){return`<div class="center"><div class="roundNo">${tr('Before we start')}</div><h1 style="font-size:7vh">${tr('How to score big')}</h1>
   <div class="rulesGrid">${rulesList().map((r,i)=>`<div class="rule" style="animation-delay:${i*.12}s"><span class="bdg">${esc(r.b)}</span><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div>`).join('')}</div>
-  <div class="hint" style="font-size:2.2vh">${S.plan.length} rounds, ${S.plan.reduce((a,r)=>a+r.qs.length,0)} questions. Once you tap an answer it is locked in.</div>
-  <button class="btn" id="nextBtn">Start round 1</button></div>`}
+  <div class="hint" style="font-size:2.2vh">${tr('{r} rounds, {q} questions. Once you tap an answer it is locked in.',{r:S.plan.length,q:S.plan.reduce((a,r)=>a+r.qs.length,0)})}</div>
+  <button class="btn" id="nextBtn">${tr('Start round 1')}</button></div>`}
  function introHtml(){const round=S.plan[S.r],st=S.settings;
   const jk=Object.values(S.players).filter(p=>p.joker===S.r).map(p=>esc(p.name));
-  const rules=[];if(round.type==='num')rules.push('Type a number: the closest guess wins, near misses still score','20 seconds per question');
-  else rules.push(`${round.lightning?LIGHT_LIMIT:st.limit} seconds per question`,'Faster answers score more');
-  if(round.lightning)rules.push('Lightning round: everything worth double');if(round.golden>=0)rules.push('One hidden golden question');
-  return`${top()}<div class="center"><div class="roundNo">Round ${S.r+1} of ${S.plan.length}</div><div class="roundName">${esc(round.name)}</div>
+  const rules=[];if(round.type==='num')rules.push(tr('Type a number: the closest guess wins, near misses still score'),tr('{n} seconds per question',{n:NUM_LIMIT}));
+  else rules.push(tr('{n} seconds per question',{n:round.lightning?LIGHT_LIMIT:st.limit}),tr('Faster answers score more'));
+  if(round.lightning)rules.push(tr('Lightning round: everything worth double'));if(round.golden>=0)rules.push(tr('One hidden golden question'));
+  return`${top()}<div class="center"><div class="roundNo">${tr('Round {a} of {b}',{a:S.r+1,b:S.plan.length})}</div><div class="roundName">${esc(round.name)}</div>
   <div class="rules">${rules.map(r=>`<span class="pill">${r}</span>`).join('')}</div>
-  ${st.jokers?`<div class="jokers">${Object.values(S.players).some(p=>p.joker==null)?'Play your joker on your phone now to double your points this round. ':''}${jk.length?'<br>Jokers played: <b>'+jk.join(', ')+'</b>':''}</div>`:''}
-  <button class="btn" id="nextBtn" style="font-size:2.8vh">Let's go</button></div>`}
+  ${st.jokers?`<div class="jokers">${Object.values(S.players).some(p=>p.joker==null)?tr('Play your joker on your phone now to double your points this round.')+' ':''}${jk.length?'<br>'+tr('Jokers played:')+' <b>'+jk.join(', ')+'</b>':''}</div>`:''}
+  <button class="btn" id="nextBtn" style="font-size:2.8vh">${tr('Let\'s go')}</button></div>`}
  function questionHtml(){const round=S.plan[S.r],q=cur(),key=qkey(),ph=S.phase,L=S.log[key]||{};
   const gold=S.q===round.golden;const lim=limitFor(round,q);
   let body='',side='';
   if(q.type==='mc'){
    const counts=[0,0,0,0];Object.values(S.players).forEach(p=>{const a=p.ans[key];if(a)counts[a.c]++});const tot=Math.max(1,counts.reduce((a,b)=>a+b,0));
-   body=ph==='read'?`<div class="reading">Get ready <span class="readbar"><i id="rb"></i></span></div>`:
+   body=ph==='read'?`<div class="reading">${tr('Get ready')} <span class="readbar"><i id="rb"></i></span></div>`:
    `<div class="grid">${q.opts.map((o,i)=>`<div class="tile c${i}${ph==='reveal'?(i===q.correct?' right':' wrong'):''}">${SHAPES[i]}<span class="lbl">${esc(o)}</span>${ph==='reveal'?`<span class="cnt">${counts[i]}</span><span class="bar" style="width:${counts[i]/tot*100}%"></span>`:''}</div>`).join('')}</div>`;
   }else{
    if(ph==='reveal'){const gs=Object.entries(S.players).filter(([id,p])=>p.ans[key]).map(([id,p])=>({n:p.name,v:p.ans[key].v,e:Math.abs(p.ans[key].v-q.answer),c:L[id]&&L[id].closest})).sort((a,b)=>a.e-b.e).slice(0,6);
-    body=`<div class="numReveal"><div class="numAns">Answer<b>${fmt(q.answer)}</b>${esc(q.unit)}</div><div class="guesses">${gs.map(g=>`<div class="guess${g.c?' best':''}">${av(g.n)}${esc(g.n)}<span class="g">${fmt(g.v)}</span></div>`).join('')||'<div class="hint">No guesses</div>'}</div></div>`}
-   else body=ph==='read'?`<div class="reading">Get ready <span class="readbar"><i id="rb"></i></span></div>`:`<div class="reading" style="font-size:4vh">Type your guess on your phone${q.unit?' ('+esc(q.unit)+')':''}</div>`;
+    body=`<div class="numReveal"><div class="numAns">${tr('Answer')}<b>${q.unit?fmt(q.answer):q.answer}</b>${esc(q.unit)}</div><div class="guesses">${gs.map(g=>`<div class="guess${g.c?' best':''}">${av(g.n)}${esc(g.n)}<span class="g">${q.unit?fmt(g.v):g.v}</span></div>`).join('')||`<div class="hint">${tr('No guesses')}</div>`}</div></div>`}
+   else body=ph==='read'?`<div class="reading">${tr('Get ready')} <span class="readbar"><i id="rb"></i></span></div>`:`<div class="reading" style="font-size:4vh">${tr('Type your guess on your phone')}${q.unit?' ('+esc(q.unit)+')':''}</div>`;
   }
   if(ph==='reveal'){const rs=ranked().slice(0,5);const fast=Object.entries(L).find(([,v])=>v.fastest);
-   side=`<div class="top5">${fast?`<div class="fact">Fastest: <b>${esc(S.players[fast[0]].name)}</b> in ${(fast[1].ms/1000).toFixed(1)}s</div>`:''}
-   ${rs.map((p,i)=>{const l=L[p.id]||{};return`<div class="row"><span class="rk">${i+1}</span>${av(p.name)}<span class="nm">${esc(p.name)}</span>${l.joker?'<span class="tag">Joker</span>':''}${l.streak>=3&&S.settings.streaks?`<span class="tag">${l.streak} in a row</span>`:''}${l.pts?`<span class="plus">+${l.pts}</span>`:''}<span class="sc">${p.score}</span></div>`}).join('')}
-   <button class="btn" id="nextBtn">${S.q<round.qs.length-1?'Next question':'Round scores'}</button></div>`}
+   side=`<div class="top5">${fast?`<div class="fact">${tr('Fastest:')} <b>${esc(S.players[fast[0]].name)}</b> ${tr('in {s}s',{s:fmt((fast[1].ms/1000).toFixed(1))})}</div>`:''}
+   ${rs.map((p,i)=>{const l=L[p.id]||{};return`<div class="row"><span class="rk">${i+1}</span>${av(p.name)}<span class="nm">${esc(p.name)}</span>${l.joker?`<span class="tag">${tr('Joker')}</span>`:''}${l.streak>=3&&S.settings.streaks?`<span class="tag">${tr('{n} in a row',{n:l.streak})}</span>`:''}${l.pts?`<span class="plus">+${l.pts}</span>`:''}<span class="sc">${p.score}</span></div>`}).join('')}
+   <button class="btn" id="nextBtn">${tr(S.q<round.qs.length-1?'Next question':'Round scores')}</button></div>`}
   else side=`<div class="qside">${ph==='open'?`<div class="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" stroke="rgba(255,255,255,.15)" stroke-width="14" fill="none"/><circle id="ringc" cx="100" cy="100" r="90" stroke="${gold?'#f4c04e':'#fbf8f1'}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="0"/></svg><div class="n" id="ringn">${lim}</div></div>
-   <div class="ans">Answers<b id="anscount">${Object.values(S.players).filter(p=>p.ans[key]).length}</b>of ${Object.keys(S.players).length}</div>`:''}${miniQr()}</div>`;
+   <div class="ans">${tr('Answers')}<b id="anscount">${Object.values(S.players).filter(p=>p.ans[key]).length}</b>${tr('of {n}',{n:Object.keys(S.players).length})}</div>`:''}${miniQr()}</div>`;
   return`${top()}<div class="qwrap${gold?' golden':''}"${ph==='reveal'?' style="grid-template-columns:minmax(0,1fr) auto"':''}><div class="qmain"><div class="qtext">${esc(q.text)}</div>${body}</div>${side}</div>`}
  function boardHtml(){const round=S.plan[S.r];const rs=ranked();const last=S.r===S.plan.length-1;
   const startRank={};Object.entries(S.players).forEach(([id,p])=>startRank[id]=p.prev||0);
-  return`${top()}<div class="center"><div class="roundNo">After round ${S.r+1}: ${esc(round.name)}</div><h1>Leaderboard</h1>
-  <div class="board">${rs.slice(0,8).map((p,i)=>{const mv=(startRank[p.id]||i+1)-(i+1);return`<div class="row" style="animation-delay:${(Math.min(rs.length,8)-1-i)*.25}s"><span class="rk">${i+1}</span><span class="move ${mv>0?'up':mv<0?'down':''}">${mv>0?'+'+mv:mv<0?mv:''}</span>${av(p.name)}<span class="nm">${esc(p.name)}</span>${p.streak>=3?`<span class="tag">${p.streak} in a row</span>`:''}<span class="sc">${p.score}</span></div>`}).join('')}</div>
-  ${rs.length>8?`<div class="hint">+ ${rs.length-8} more players</div>`:''}
-  <button class="btn" id="nextBtn">${last?'Reveal the winners':'Next round'}</button></div>`}
+  return`${top()}<div class="center"><div class="roundNo">${tr('After round {n}: {name}',{n:S.r+1,name:esc(round.name)})}</div><h1>${tr('Leaderboard')}</h1>
+  <div class="board">${rs.slice(0,8).map((p,i)=>{const mv=(startRank[p.id]||i+1)-(i+1);return`<div class="row" style="animation-delay:${(Math.min(rs.length,8)-1-i)*.25}s"><span class="rk">${i+1}</span><span class="move ${mv>0?'up':mv<0?'down':''}">${mv>0?'+'+mv:mv<0?mv:''}</span>${av(p.name)}<span class="nm">${esc(p.name)}</span>${p.streak>=3?`<span class="tag">${tr('{n} in a row',{n:p.streak})}</span>`:''}<span class="sc">${p.score}</span></div>`}).join('')}</div>
+  ${rs.length>8?`<div class="hint">${tr('+ {n} more players',{n:rs.length-8})}</div>`:''}
+  <button class="btn" id="nextBtn">${tr(last?'Reveal the winners':'Next round')}</button></div>`}
  function finalHtml(){const rs=ranked();const pod=[rs[1],rs[0],rs[2]];const hts=['26vh','36vh','18vh'],cols=['#d9dde3','#f4c04e','#d99a5b'],place=[2,1,3];
   const best=[...rs].sort((a,b)=>b.best-a.best)[0],fast=[...rs].sort((a,b)=>b.fast-a.fast)[0];
-  return`<div class="center"><div class="roundNo">Final results</div><h1 style="font-size:7vh">Merry Christmas!</h1>
+  return`<div class="center"><div class="roundNo">${tr('Final results')}</div><h1 style="font-size:7vh">${tr('Merry Christmas!')}</h1>
   <div class="podium">${pod.map((p,i)=>p?`<div class="pod"><span class="av" style="width:8vh;height:8vh;font-size:4vh;background:${avColor(p.name)}">${esc(p.name.charAt(0).toUpperCase())}</span><div class="who">${esc(p.name)}</div><div class="pts">${p.score} pts</div><div class="blk" style="height:${hts[i]};background:${cols[i]};animation-delay:${[.6,1.2,0][i]}s">${place[i]}</div></div>`:'').join('')}</div>
-  <div class="awards">${best&&best.best>=3?`<span class="pill">Longest streak: <b>${esc(best.name)}</b> (${best.best})</span>`:''}${fast&&fast.fast?`<span class="pill">Fastest fingers: <b>${esc(fast.name)}</b> (${fast.fast} times fastest)</span>`:''}</div>
+  <div class="awards">${best&&best.best>=3?`<span class="pill">${tr('Longest streak:')} <b>${esc(best.name)}</b> (${best.best})</span>`:''}${fast&&fast.fast?`<span class="pill">${tr('Fastest fingers:')} <b>${esc(fast.name)}</b> (${tr('{n} times fastest',{n:fast.fast})})</span>`:''}</div>
   ${rs.length>3?`<div class="hint" style="font-size:2.2vh">${rs.slice(3,12).map((p,i)=>`${i+4}. ${esc(p.name)} ${p.score}`).join(' &middot; ')}</div>`:''}
-  <button class="btn2" id="again">Play again with the same players</button></div>`}
+  <button class="btn2" id="again">${tr('Play again with the same players')}</button></div>`}
 
- function bindKick(){document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;delete S.players[id];net.send(id,{t:'view',phase:'kicked'});save();renderLight()})}
+ function bindKick(){document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;delete S.players[id];net.send(id,{t:'view',phase:'kicked',lang:LANG});save();renderLight()})}
  function bind(){
   const nb=document.getElementById('nextBtn');if(nb)nb.onclick=next;
-  const eb=document.getElementById('endBtn');if(eb)eb.onclick=()=>{if(eb.dataset.sure){clearT();S.phase='final';save();render();broadcast()}else{eb.dataset.sure=1;eb.textContent='Click again to end'}};
+  const pb=document.getElementById('pauseBtn');if(pb)pb.onclick=()=>pause();
+  const eb=document.getElementById('endBtn');if(eb)eb.onclick=()=>{if(eb.dataset.sure){clearT();S.pause=null;S.phase='final';save();render();broadcast()}else{eb.dataset.sure=1;eb.textContent=tr('Click again to end')}};
   const ag=document.getElementById('again');if(ag)ag.onclick=()=>{S.phase='lobby';S.plan=[];save();render();broadcast()};
   if(S.phase==='lobby'){bindKick();
    document.querySelectorAll('[data-cat]').forEach(c=>c.onchange=()=>{const s=new Set(S.settings.cats);c.checked?s.add(c.dataset.cat):s.delete(c.dataset.cat);S.settings.cats=BANK.map(b=>b.id).filter(i=>s.has(i));save();render()});
    document.querySelectorAll('[data-opt]').forEach(c=>c.onchange=()=>{S.settings[c.dataset.opt]=c.checked;save()});
+   document.getElementById('lang').onchange=e=>{S.settings.lang=e.target.value;applyLang();save();render();broadcast()};
    document.getElementById('perRound').onchange=e=>{S.settings.perRound=+e.target.value;save();render()};
    document.getElementById('limit').onchange=e=>{S.settings.limit=+e.target.value;save();render()};
    document.getElementById('purl').onchange=e=>{S.settings.playerUrl=e.target.value.trim();save();render()};
    document.getElementById('newRoom').onclick=()=>{const st=S.settings;store.del(KEY);S={...fresh(),settings:st};save();location.reload()};
   }
-  if(S.phase==='read'){const rb=document.getElementById('rb');if(rb){rb.style.transition=`width ${READ_MS}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>rb.style.width='100%'))}}
+  if(S.phase==='read'&&!S.pause){const rb=document.getElementById('rb');if(rb){rb.style.transition=`width ${READ_MS}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>rb.style.width='100%'))}}
   if(S.phase==='final')confetti();
  }
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowRight'){e.preventDefault();next()}
+  else if(e.key==='p'||e.key==='P')S.pause?resume():pause();
   else if(e.key==='f'||e.key==='F'){SND.init();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
   else if(e.key==='m'||e.key==='M'){SND.on=!SND.on;render()}});
  addEventListener('pointerdown',()=>SND.init(),{once:true});
@@ -2936,7 +3172,7 @@ function host(){
    if(t-t0<11000)requestAnimationFrame(f);else c.remove()})(t0)}
 
  save();render();
- if(resumable&&S.phase==='resume')broadcast();
+ if(resumable)broadcast();
 }
 
 /* ======================= PLAYER ======================= */
@@ -2946,67 +3182,86 @@ function player(){
  const K=k=>k+tab;
  let pid=store.get(K('xq-pid'));if(!pid){pid=rid(10);store.set(K('xq-pid'),pid)}
  let name=store.get(K('xq-name'))||'';let joinedCode=store.get(K('xq-code'));
- let V=null,online=false,openKey=null,openAt=0,sent=null,timerRaf=0,status='';
- const net=playerNet(code,pid,m=>{if(m&&m.t==='view'){V=m;if(m.phase==='needname'&&name&&joinedCode===code){net.send({t:'join',name});return}if(m.phase==='kicked'){store.del(K('xq-code'));joinedCode=null}render()}},(ok,why)=>{online=ok;status=why||'';
-  if(ok&&name&&joinedCode===code)net.send({t:'join',name});const d=document.getElementById('pdot');if(d)d.className='dot'+(ok?'':' bad');if(!V)render()});
+ setLang(guessLang());document.title=tr('Christmas Pub Quiz');keepAwake();
+ let V=null,shown='',formLang='',online=false,openKey=null,openAt=0,sent=null,timerRaf=0,status='';
+ const net=playerNet(code,pid,m=>{if(m&&m.t==='view'){
+   if(m.lang&&m.lang!==LANG){setLang(m.lang);document.title=tr('Christmas Pub Quiz')}
+   // Same content as on screen (the TV answers every ping): leave the page alone, so taps and typing are not interrupted.
+   const {el,...rest}=m,sig=JSON.stringify(rest),same=!!V&&sig===shown;V=m;shown=sig;
+   if(m.phase==='open'&&m.q){const k=m.gid+':'+m.q.key,at=performance.now()-(el||0);
+    if(openKey!==k){openKey=k;openAt=at;sent=null}
+    else if(Math.abs(at-openAt)>1500)openAt=at; // the clock stopped (pause) or restarted: follow the TV
+    if(sent&&!m.my)net.send({t:'answer',key:m.q.key,...sent})} // our answer never arrived: send it again
+   if(m.phase==='needname'&&name&&joinedCode===code){net.send({t:'join',name});return}
+   if(same)return;
+   if(m.phase==='kicked'){store.del(K('xq-code'));joinedCode=null}render()}},(ok,why)=>{online=ok;status=why||'';
+  if(ok&&name&&joinedCode===code)net.send({t:'join',name});const d=document.getElementById('pdot');if(d)d.className='dot'+(ok?'':' bad');const o=document.getElementById('poff');if(o)o.classList.toggle('hide',ok);if(!V)render()});
 
- function topBar(){return`<div class="phTop"><span id="pdot" class="dot${online?'':' bad'}"></span>${V&&V.name?`<span class="me">${esc(V.name)}</span>`:'<span>Christmas Pub Quiz</span>'}<span class="grow"></span>${V&&V.round?`<span>Round ${V.round.n}/${V.round.of}</span>`:''}</div>`}
- const scoreLine=()=>V&&V.name?`<div class="scoreLine"><div><b>${V.score}</b>points</div><div><b>${V.rank||'-'}</b>of ${V.n}</div><div><b>${V.streak||0}</b>streak</div></div>`:'';
+ function topBar(){return`<div class="phTop"><span id="pdot" class="dot${online?'':' bad'}"></span>${V&&V.name?`<span class="me">${esc(V.name)}</span>`:`<span>${tr('Christmas Pub Quiz')}</span>`}<span class="grow"></span>${V?`<span id="poff" class="phOff${online?' hide':''}">${tr('Reconnecting...')}</span>`:''}${V&&V.round?`<span>${tr('Round {a}/{b}',{a:V.round.n,b:V.round.of})}</span>`:''}${V&&V.canPause?`<button class="btn2 phPause" id="pz">${tr('Pause')}</button>`:''}</div>`}
+ const scoreLine=()=>V&&V.name?`<div class="scoreLine"><div><b>${V.score}</b>${tr('points')}</div><div><b>${V.rank||'-'}</b>${tr('of {n}',{n:V.n})}</div><div><b>${V.streak||0}</b>${tr('streak')}</div></div>`:'';
  function render(){
   cancelAnimationFrame(timerRaf);let h='';
   const ph=V&&V.phase;
   if(!code){landing();return}
   if(!V||ph==='needname'||ph==='kicked'||joinedCode!==code||!name){
-   const ex=document.getElementById('nf');if(ex&&document.getElementById('nfs')){document.getElementById('nfs').textContent=online?'Connected to the TV':'Connecting to the TV...';return}
-   h=`<div class="phMid"><div class="card"><h2>${ph==='kicked'?'You were removed. Join again?':'Join the quiz'}</h2>
-   <form id="nf"><input id="nm" maxlength="16" placeholder="Your name" value="${esc(name)}" autocomplete="nickname" enterkeyhint="go"><div style="height:12px"></div><button class="btn" style="width:100%">I'm in</button></form>
-   <div id="nfs" style="font-size:14px;color:#35584a">${online?'Connected to the TV':'Connecting to the TV... '+(status==='peer-unavailable'?'(the quiz screen is not open yet)':'')}</div></div></div>`;
+   const ex=document.getElementById('nf');if(ex&&formLang===LANG){document.getElementById('nfs').textContent=tr(online?'Connected to the TV':'Connecting to the TV...');return}
+   const typed=ex?document.getElementById('nm').value:name;formLang=LANG;
+   h=`<div class="phMid"><div class="card"><h2>${tr(ph==='kicked'?'You were removed. Join again?':'Join the quiz')}</h2>
+   <form id="nf"><input id="nm" maxlength="16" placeholder="${tr('Your name')}" value="${esc(typed)}" autocomplete="nickname" enterkeyhint="go"><div style="height:12px"></div><button class="btn" style="width:100%">${tr('I\'m in')}</button></form>
+   <div id="nfs" style="font-size:14px;color:#35584a">${online?tr('Connected to the TV'):tr('Connecting to the TV...')+' '+(status==='peer-unavailable'?tr('(the quiz screen is not open yet)'):'')}</div></div></div>`;
    $app.innerHTML=`<div class="ph">${topBar()}${h}</div>`;
-   const f=document.getElementById('nf');f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('nm').value.trim().slice(0,16);if(!n)return;name=n;store.set(K('xq-name'),n);joinedCode=code;store.set(K('xq-code'),code);net.send({t:'join',name:n});if(V&&(V.phase==='needname'||V.phase==='kicked'))V=null;h='';$app.innerHTML=`<div class="ph">${topBar()}<div class="phMid"><div class="phBig">Joining...</div></div></div>`};
+   const f=document.getElementById('nf');f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('nm').value.trim().slice(0,16);if(!n)return;name=n;store.set(K('xq-name'),n);joinedCode=code;store.set(K('xq-code'),code);net.send({t:'join',name:n});V=null;h='';$app.innerHTML=`<div class="ph">${topBar()}<div class="phMid"><div class="phBig">${tr('Joining...')}</div></div></div>`};
    return}
-  if(ph==='lobby')h=`<div class="phMid"><div class="phBig">You're in, ${esc(V.name)}!</div><div class="phSub">Watch the TV. The quiz starts soon.</div></div>`;
-  else if(ph==='rules')h=`<div class="phMid" style="justify-content:flex-start"><div class="phBig">How to score big</div><div class="phRules">${(V.rules||[]).map(r=>`<div class="phRule"><span class="bdg">${esc(r.b)}</span><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div>`).join('')}</div><div class="phSub">Watch the TV: round 1 starts soon.</div></div>`;
-  else if(ph==='resume')h=`<div class="phMid"><div class="phBig">Short break</div><div class="phSub">The quiz carries on in a moment.</div></div>`;
+  if(V.paused){const z=V.paused;
+   h=z.cd?`<div class="phMid"><div class="phBig">${tr('Get ready...')}</div><div class="phSub">${tr('The game resumes in a moment...')}</div></div>`
+   :`<div class="phMid"><div class="phBig">${tr('Game paused')}</div><div class="phSub">${z.by?tr('Paused by {name}',{name:esc(z.by)}):tr('Paused from the TV')}</div>
+   <div class="phSub">${z.missing.length?tr('Waiting for: {names}',{names:'<b>'+z.missing.map(esc).join(', ')+'</b>'}):tr('Everyone is connected')}</div><button class="btn resumeBtn" id="rz">${tr('Resume the game')}</button></div>`}
+  else if(ph==='lobby')h=`<div class="phMid"><div class="phBig">${tr('You\'re in, {name}!',{name:esc(V.name)})}</div><div class="phSub">${tr('Watch the TV. The quiz starts soon.')}</div></div>`;
+  else if(ph==='rules')h=`<div class="phMid" style="justify-content:flex-start"><div class="phBig">${tr('How to score big')}</div><div class="phRules">${(V.rules||[]).map(r=>`<div class="phRule"><span class="bdg">${esc(r.b)}</span><b>${esc(r.t)}</b><span>${esc(r.d)}</span></div>`).join('')}</div><div class="phSub">${tr('Watch the TV: round 1 starts soon.')}</div></div>`;
+  else if(ph==='resume')h=`<div class="phMid"><div class="phBig">${tr('Short break')}</div><div class="phSub">${tr('The quiz carries on in a moment.')}</div><button class="btn resumeBtn" id="rz">${tr('Resume the game')}</button></div>`;
   else if(ph==='intro'){const j=V.joker;
-   h=`<div class="phMid"><div class="phSub">Round ${V.round.n} of ${V.round.of}</div><div class="phBig">${esc(V.round.name)}</div>
-   ${V.round.lightning?'<div class="chips"><span class="pill red">Lightning round: double points</span></div>':''}
-   ${j&&j.on?(j.here?'<div class="chips"><span class="pill gold">Joker played: double points this round</span></div>':j.used?'<div class="phSub">Joker already used</div>':'<button class="jokerBtn" id="jk">Play my joker on this round (double points)</button><div class="phSub">You only get one joker per game.</div>'):''}</div>`}
-  else if(ph==='golden')h=`<div class="phMid"><div class="phBig" style="color:var(--gold)">Golden question!</div><div class="phSub">Double points. Get ready.</div></div>`;
-  else if(ph==='read')h=`<div class="phMid"><div class="phSub">Question ${V.round.qn} of ${V.round.qof} &middot; ${esc(V.q.diff)}</div><div class="phQ" style="text-align:center">${esc(V.q.text)}</div><div class="phBig">Get ready...</div></div>`;
+   h=`<div class="phMid"><div class="phSub">${tr('Round {a} of {b}',{a:V.round.n,b:V.round.of})}</div><div class="phBig">${esc(V.round.name)}</div>
+   ${V.round.lightning?`<div class="chips"><span class="pill red">${tr('Lightning round: double points')}</span></div>`:''}
+   ${j&&j.on?(j.here?`<div class="chips"><span class="pill gold">${tr('Joker played: double points this round')}</span></div>`:j.used?`<div class="phSub">${tr('Joker already used')}</div>`:`<button class="jokerBtn" id="jk">${tr('Play my joker on this round (double points)')}</button><div class="phSub">${tr('You only get one joker per game.')}</div>`):''}</div>`}
+  else if(ph==='golden')h=`<div class="phMid"><div class="phBig" style="color:var(--gold)">${tr('Golden question!')}</div><div class="phSub">${tr('Double points. Get ready.')}</div></div>`;
+  else if(ph==='read')h=`<div class="phMid"><div class="phSub">${tr('Question {a} of {b}',{a:V.round.qn,b:V.round.qof})} &middot; ${esc(V.q.diff)}</div><div class="phQ" style="text-align:center">${esc(V.q.text)}</div><div class="phBig">${tr('Get ready...')}</div></div>`;
   else if(ph==='open'){const q=V.q;
-   if(openKey!==q.key){openKey=q.key;openAt=performance.now();sent=null}
    const mine=V.my||sent;
    h=`<div class="phQ">${esc(q.text)}</div><div class="phTimer"><i id="pt"></i></div>`;
-   if(mine)h+=`<div class="phMid"><div class="phBig">Answer locked in</div>${q.type==='mc'&&mine.c!=null?`<button class="phBtn c${mine.c}" style="pointer-events:none">${SHAPES[mine.c]}<span>${esc(q.opts[mine.c])}</span></button>`:`<div class="phBig">${fmt(mine.v)} ${esc(q.unit)}</div>`}<div class="phSub">Waiting for the others...</div></div>`;
+   if(mine)h+=`<div class="phMid"><div class="phBig">${tr('Answer locked in')}</div>${q.type==='mc'&&mine.c!=null?`<button class="phBtn c${mine.c}" style="pointer-events:none">${SHAPES[mine.c]}<span>${esc(q.opts[mine.c])}</span></button>`:`<div class="phBig">${esc(fmtQ(mine.v,q.unit))}</div>`}<div class="phSub">${tr('Waiting for the others...')}</div></div>`;
    else if(q.type==='mc')h+=`<div class="phGrid">${q.opts.map((o,i)=>`<button class="phBtn c${i}" data-c="${i}">${SHAPES[i]}<span>${esc(o)}</span></button>`).join('')}</div>`;
-   else h+=`<form class="numIn" id="numf"><input id="numv" inputmode="decimal" autocomplete="off" placeholder="Your guess${q.unit?' ('+esc(q.unit)+')':''}"><button class="btn">Lock in</button></form>`;
+   else h+=`<form class="numIn" id="numf"><input id="numv" inputmode="decimal" autocomplete="off" placeholder="${tr('Your guess')}${q.unit?' ('+esc(q.unit)+')':''}"><button class="btn">${tr('Lock in')}</button></form>`;
   }
   else if(ph==='reveal'){const r=V.res||{};
    const cls=!V.my?'none':r.ok||r.pts>0?'ok':'ko';
-   h=`<div class="phMid"><div class="result ${cls}">${cls==='none'?'<div class="phBig">Too slow!</div>':cls==='ok'?TICK:CROSS}
+   h=`<div class="phMid"><div class="result ${cls}">${cls==='none'?`<div class="phBig">${tr('Too slow!')}</div>`:cls==='ok'?TICK:CROSS}
    <div class="pts">+${r.pts||0}</div>
-   <div class="chips">${r.fastest?'<span class="pill gold">Fastest!</span>':''}${r.closest?'<span class="pill gold">Closest guess!</span>':''}${r.streakBonus?`<span class="pill">${r.streak} in a row +${r.streakBonus}</span>`:''}${r.joker?'<span class="pill">Joker x2</span>':''}${V.q.golden?'<span class="pill gold">Golden x2</span>':''}</div>
-   <div>Answer: <b>${esc(r.answer)}</b></div></div></div>`}
-  else if(ph==='board')h=`<div class="phMid"><div class="phSub">End of round ${V.round.n}</div><div class="phBig">You're number ${V.rank}</div><div class="phSub">Look at the TV for the leaderboard.</div></div>`;
-  else if(ph==='final'){h=`<div class="phMid"><div class="phSub">Final result</div><div class="phBig" style="font-size:56px;color:var(--gold)">#${V.rank}</div><div class="phBig">${V.rank===1?'You won the quiz!':V.rank<=3?'On the podium!':'Well played!'}</div><div class="phSub">Merry Christmas!</div></div>`}
-  else h=`<div class="phMid"><div class="phSub">Watch the TV</div></div>`;
+   <div class="chips">${r.fastest?`<span class="pill gold">${tr('Fastest!')}</span>`:''}${r.closest?`<span class="pill gold">${tr('Closest guess!')}</span>`:''}${r.streakBonus?`<span class="pill">${tr('{n} in a row',{n:r.streak})} +${r.streakBonus}</span>`:''}${r.joker?'<span class="pill">Joker x2</span>':''}${V.q.golden?`<span class="pill gold">${tr('Golden')} x2</span>`:''}</div>
+   <div>${tr('Answer:')} <b>${esc(r.answer)}</b></div></div></div>`}
+  else if(ph==='board')h=`<div class="phMid"><div class="phSub">${tr('End of round {n}',{n:V.round.n})}</div><div class="phBig">${tr('You\'re number {n}',{n:V.rank})}</div><div class="phSub">${tr('Look at the TV for the leaderboard.')}</div></div>`;
+  else if(ph==='final'){h=`<div class="phMid"><div class="phSub">${tr('Final result')}</div><div class="phBig" style="font-size:56px;color:var(--gold)">#${V.rank}</div><div class="phBig">${tr(V.rank===1?'You won the quiz!':V.rank<=3?'On the podium!':'Well played!')}</div><div class="phSub">${tr('Merry Christmas!')}</div></div>`}
+  else h=`<div class="phMid"><div class="phSub">${tr('Watch the TV')}</div></div>`;
+  const oldNum=document.getElementById('numv'),keep=oldNum&&oldNum.dataset.k===openKey?oldNum.value:'';
   $app.innerHTML=`<div class="ph">${topBar()}${h}${scoreLine()}</div>`;
-  const jk=document.getElementById('jk');if(jk)jk.onclick=()=>{jk.disabled=true;jk.textContent='Playing joker...';net.send({t:'joker'})};
+  const pz=document.getElementById('pz');if(pz)pz.onclick=()=>net.send({t:'pause'});
+  const rz=document.getElementById('rz');if(rz)rz.onclick=()=>net.send({t:'resume'});
+  const jk=document.getElementById('jk');if(jk)jk.onclick=()=>{jk.disabled=true;jk.textContent=tr('Playing joker...');net.send({t:'joker'})};
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer({c:+b.dataset.c}));
-  const nf=document.getElementById('numf');if(nf){const inp=document.getElementById('numv');setTimeout(()=>inp.focus(),50);nf.onsubmit=e=>{e.preventDefault();const v=parseNum(inp.value);if(v==null){inp.value='';inp.placeholder='Numbers only';return}answer({v})}}
-  if(ph==='open'){const pt=document.getElementById('pt'),lim=V.q.limit*1000;(function t(){const left=Math.max(0,lim-(performance.now()-openAt));if(pt)pt.style.width=(left/lim*100)+'%';if(left>0)timerRaf=requestAnimationFrame(t)})()}
+  const nf=document.getElementById('numf');if(nf){const inp=document.getElementById('numv');inp.dataset.k=openKey;inp.value=keep;setTimeout(()=>inp.focus(),50);nf.onsubmit=e=>{e.preventDefault();const v=parseNum(inp.value);if(v==null){inp.value='';inp.placeholder=tr('Numbers only');return}answer({v})}}
+  if(ph==='open'&&!V.paused){const pt=document.getElementById('pt'),lim=V.q.limit*1000;(function t(){const left=Math.max(0,lim-(performance.now()-openAt));if(pt)pt.style.width=(left/lim*100)+'%';if(left>0)timerRaf=requestAnimationFrame(t)})()}
  }
  function parseNum(s){s=String(s).replace(/\s|'/g,'');if(!s)return null;
   if(s.includes(',')&&s.includes('.'))s=s.replace(/,/g,'');else if(/^\d{1,3}(,\d{3})+$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');
   const v=Number(s);return isFinite(v)?v:null}
- function answer(a){if(sent||!V||V.phase!=='open')return;const ms=Math.round(performance.now()-openAt);sent=a;
+ function answer(a){if(sent||!V||V.phase!=='open'||V.paused)return;const ms=Math.round(performance.now()-openAt);sent={...a,choice:a.c,value:a.v,ms};
   net.send({t:'answer',key:V.q.key,choice:a.c,value:a.v,ms});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}render()}
  render();
 }
 
 /* ======================= boot ======================= */
 const boot=()=>{if(PRM.has('join'))player();else if(PRM.has('host'))host();else landing()};
-if(!LOCAL&&typeof Peer==='undefined'){$app.innerHTML='<div class="land"><h1>Could not load the quiz engine</h1><p>Check the internet connection and reload.</p></div>'}else boot();
+setLang(guessLang());
+if(!LOCAL&&typeof Peer==='undefined'){$app.innerHTML=`<div class="land"><h1>${tr('Could not load the quiz engine')}</h1><p>${tr('Check the internet connection and reload.')}</p></div>`}else boot();
 }
 </script>
 </body></html>
